@@ -1,0 +1,4785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="description" content="Crea crípticos, compártelos con un enlace y juega los de otras personas.">
+  <title>Mi Críptico</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --bg-deep: #efe6d6;
+      --surface: #fffaf1;
+      --surface-2: #f1e8d9;
+      --ink: #1f2933;
+      --muted: #68727d;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --accent-soft: #ccfbf1;
+      --border: #e2d7c6;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning-bg: #fef3c7;
+      --warning-ink: #92400e;
+      --serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 18px;
+      --shadow: 0 14px 40px rgba(31, 41, 51, .09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 8% 0%, rgba(15, 118, 110, .10), transparent 28rem),
+        radial-gradient(circle at 92% 8%, rgba(180, 83, 9, .08), transparent 26rem);
+      background-attachment: fixed;
+    }
+    [hidden] { display: none !important; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    strong { font-weight: 800; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -80px;
+      z-index: 200;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 12px; }
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(226, 215, 198, .9);
+      background: rgba(246, 241, 231, .88);
+      backdrop-filter: blur(14px);
+    }
+    .header-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      font-size: 1.08rem;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--serif);
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1;
+      transform: rotate(-2deg);
+    }
+    .brand-mark span { color: #fbbf24; }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .nav a {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: color .15s, background .15s;
+    }
+    .nav a:hover { color: var(--ink); background: rgba(15, 118, 110, .07); }
+    .nav a.is-active { color: var(--accent-strong); background: var(--accent-soft); }
+
+    .wrap {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 34px 20px 70px;
+    }
+    .view { animation: fade-in .22s ease both; }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: .7rem;
+      font-weight: 900;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .hero {
+      max-width: 780px;
+      padding: 26px 0 38px;
+    }
+    .hero h1 {
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 7vw, 4.7rem);
+      font-weight: 700;
+      letter-spacing: -.055em;
+      line-height: .99;
+    }
+    .hero h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+    .hero-text {
+      max-width: 610px;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+    .hero-actions,
+    .share-actions,
+    .solution-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 48px;
+    }
+    .step {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 241, .72);
+    }
+    .step span {
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: .82rem;
+      font-weight: 900;
+    }
+    .step strong { display: block; margin-bottom: 3px; }
+    .step p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 18px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      letter-spacing: -.03em;
+    }
+    .text-link {
+      color: var(--accent-strong);
+      font-size: .88rem;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    .text-link:hover { color: var(--accent); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 2px 0 rgba(31, 41, 51, .02);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(15, 118, 110, .32);
+      box-shadow: var(--shadow);
+    }
+    .card--inactive { opacity: .72; }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .card-clue {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 11px 0 10px;
+      font-family: var(--serif);
+      font-size: 1.14rem;
+      line-height: 1.36;
+      letter-spacing: -.01em;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+    .card-meta {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .card-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .card-counts {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: .74rem;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: .69rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .pill--accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); }
+    .pill--warning { background: var(--warning-bg); border-color: transparent; color: var(--warning-ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-size: .88rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+      transition: background .15s, border-color .15s, color .15s, transform .12s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled,
+    .btn.is-disabled {
+      opacity: .52;
+      pointer-events: none;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, .2);
+    }
+    .btn-primary:hover { background: var(--accent-strong); }
+    .btn-ghost {
+      border-color: var(--border);
+      color: var(--ink);
+      background: transparent;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); background: rgba(15, 118, 110, .05); }
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+    .btn-soft:hover { background: #bff7ea; }
+    .btn-accent {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-lg { min-height: 50px; padding: 12px 22px; font-size: 1rem; }
+    .btn-sm { min-height: 34px; padding: 7px 11px; font-size: .78rem; }
+
+    .page-head {
+      max-width: 760px;
+      margin: 0 0 24px;
+    }
+    .page-head h1 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(2.05rem, 4.5vw, 3rem);
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+    .page-head p {
+      max-width: 670px;
+      margin: 0;
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .form { display: block; }
+    .mobile-tabs {
+      display: none;
+      gap: 4px;
+      margin-bottom: 16px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+    .mobile-tabs button {
+      flex: 1;
+      min-height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 800;
+    }
+    .mobile-tabs button[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+    .create-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .create-col { min-width: 0; }
+    .preview-sticky { position: sticky; top: 88px; }
+
+    .form-section {
+      margin-bottom: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 241, .74);
+    }
+    .form-section h2 {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: .74rem;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .section-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .draft-status {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: .71rem;
+      text-align: right;
+    }
+    .field {
+      display: block;
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field > span:first-child,
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: .81rem;
+      font-weight: 800;
+    }
+    .field small,
+    .field-label small {
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 600;
+    }
+    .field input,
+    .field textarea,
+    .pizarra textarea,
+    .share-row input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 11px 13px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field input:focus,
+    .field textarea:focus,
+    .pizarra textarea:focus,
+    .share-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .13);
+      background: #fff;
+    }
+    .field input[aria-invalid="true"],
+    .field textarea[aria-invalid="true"] { border-color: var(--danger); }
+    .field-error {
+      display: block;
+      min-height: 1.05em;
+      margin-top: 3px;
+      color: var(--danger);
+      font-size: .73rem;
+      line-height: 1.35;
+    }
+    .help-text {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: .77rem;
+      line-height: 1.45;
+    }
+    .uppercase { text-transform: uppercase; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 3px;
+    }
+    .chip {
+      min-height: 34px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
+
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 8px 0 0;
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .check input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .help-details,
+    .advanced {
+      margin-bottom: 14px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 241, .5);
+    }
+    .help-details summary,
+    .advanced summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      cursor: pointer;
+      list-style: none;
+      font-size: .84rem;
+      font-weight: 800;
+    }
+    .help-details summary::-webkit-details-marker,
+    .advanced summary::-webkit-details-marker { display: none; }
+    .help-details summary::after,
+    .advanced summary::after {
+      content: "+";
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .help-details[open] summary::after,
+    .advanced[open] summary::after { content: "−"; }
+    .help-details-body,
+    .advanced-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .help-details-body p { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
+    .help-details-body ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: .8rem; }
+    .help-details-body li { margin: 4px 0; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .field-grid .field { margin-bottom: 0; }
+    #ayudas-segmentos-campos { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+    .segment-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .segment-toolbar .help-text { margin: 0; }
+    .segment-modes {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      flex: 0 0 auto;
+    }
+    .segment-mode {
+      min-height: 32px;
+      padding: 5px 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+    }
+    .segment-mode[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+    .segment-clue {
+      padding: 15px 17px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .segment-clue.modo-fino {
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+    }
+    .segment-clue .seg-role-definicion,
+    .segment-clue .seg-role-indicador,
+    .segment-clue .seg-role-relleno,
+    .segment-clue .seg-role-conector,
+    .clue .seg-role-definicion,
+    .clue .seg-role-indicador,
+    .clue .seg-role-relleno,
+    .clue .seg-role-conector {
+      border-radius: 4px;
+      padding: 1px 1px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .seg-role-definicion { background: #dbeafe; color: #1e3a8a; }
+    .seg-role-indicador { background: #fef3c7; color: #92400e; }
+    .seg-role-relleno { background: #dcfce7; color: #166534; }
+    .seg-role-conector { background: #ede9fe; color: #5b21b6; }
+    .seg-selected {
+      background: #e0f2fe !important;
+      box-shadow: inset 0 0 0 2px #0ea5e9;
+      color: #0c4a6e !important;
+    }
+    .segment-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid #bae6fd;
+      border-radius: 13px;
+      background: #f0f9ff;
+    }
+    .segment-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .segment-panel-head p {
+      margin: 0;
+      color: #0c4a6e;
+      font-size: .84rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .segment-roles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .segment-roles button {
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+    .segment-roles button:hover { border-color: var(--accent); color: var(--accent-strong); }
+    .segment-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .segment-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .segment-role-label {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: .66rem;
+      font-weight: 900;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .segment-item .segment-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--ink);
+      font-size: .82rem;
+      overflow-wrap: anywhere;
+    }
+    .segment-remove {
+      flex: 0 0 auto;
+      min-height: 30px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--danger);
+      font-size: .72rem;
+      font-weight: 800;
+    }
+    .segment-remove:hover { background: var(--danger-bg); }
+    .segment-empty {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .segment-clue .preview-placeholder { padding: 0; }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .notice {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+    .notice-error {
+      border: 1px solid #fecaca;
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+    .notice-success {
+      border: 1px solid #bbf7d0;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .play-card {
+      width: 100%;
+      max-width: 690px;
+      margin: 0 auto;
+      padding: clamp(22px, 4.4vw, 38px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .preview-card {
+      max-width: none;
+      padding: 23px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(31, 41, 51, .07);
+    }
+    .preview-sticky .preview-label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .preview-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .72rem;
+      text-align: center;
+    }
+    .byline {
+      margin: 0 0 13px;
+      color: var(--muted);
+      font-size: .71rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .clue {
+      margin: 0 0 11px;
+      font-family: var(--serif);
+      font-size: clamp(1.42rem, 2.8vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.34;
+      overflow-wrap: anywhere;
+    }
+    .clue-meta-inline {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-left: 6px;
+      vertical-align: baseline;
+    }
+    .clue-meta-inline .types {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      vertical-align: baseline;
+    }
+    .enum {
+      color: var(--accent-strong);
+      font-family: var(--sans);
+      font-size: .92rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .clue-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: -4px 0 4px;
+    }
+    .clue-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .clue-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+    .clue-legend-dot.definicion { background: #3b82f6; }
+    .clue-legend-dot.indicador { background: #f59e0b; }
+    .clue-legend-dot.relleno { background: #22c55e; }
+    .letters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 20px;
+    }
+    .letter {
+      width: clamp(36px, 8vw, 48px);
+      height: clamp(46px, 10vw, 58px);
+      padding: 0;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: clamp(1.12rem, 4vw, 1.38rem);
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color .15s, background .15s, box-shadow .15s, color .15s;
+    }
+    .letter:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .14);
+    }
+    .letter.is-correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .letter.is-hint {
+      border-color: #f59e0b;
+      background: var(--warning-bg);
+      color: var(--warning-ink);
+    }
+    .letter:disabled {
+      opacity: 1;
+      cursor: default;
+      -webkit-text-fill-color: currentColor;
+    }
+    .letter.is-hint:disabled {
+      border-color: #f59e0b;
+      background: var(--warning-bg);
+      color: var(--warning-ink);
+      -webkit-text-fill-color: var(--warning-ink);
+    }
+    .letter.is-hint.is-correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .letter.is-hint.is-correct:disabled {
+      -webkit-text-fill-color: var(--success);
+    }
+    .letter.is-wrong { animation: shake .3s ease; border-color: var(--danger); background: var(--danger-bg); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .play-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+    .play-actions .btn-primary { flex: 1 1 160px; }
+    .play-message {
+      min-height: 1.2em;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    .play-message.is-error { color: var(--danger); }
+    .play-message.is-success { color: var(--success); }
+
+    .hints {
+      display: grid;
+      gap: 9px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .hint {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .hint-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent-strong);
+      font-size: .67rem;
+      font-weight: 900;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .hint p { margin: 0; font-size: .86rem; line-height: 1.45; }
+    .hint .hint-fragment {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-style: italic;
+    }
+
+    .solution {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      background: #f0fdf4;
+    }
+    .solution h2 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      letter-spacing: -.02em;
+    }
+    .solution h2 span { color: var(--success); }
+    .solution p { margin: 0 0 8px; font-size: .9rem; }
+    .anatomy {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .anatomy-row {
+      color: var(--muted);
+      font-size: .81rem;
+      line-height: 1.4;
+    }
+    .anatomy-row strong { color: var(--ink); }
+    .pizarra {
+      max-width: 690px;
+      margin: 16px auto 0;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .pizarra-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .pizarra-head h2 {
+      margin: 0;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .pizarra textarea { min-height: 140px; resize: vertical; }
+    .pizarra-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .play-wrap { width: 100%; }
+
+    .loading-row {
+      padding: 20px 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .empty {
+      padding: 30px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 241, .52);
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty h1,
+    .empty h2 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-family: var(--serif);
+      letter-spacing: -.03em;
+    }
+    .empty p { max-width: 540px; margin: 0 auto 16px; }
+    .empty .hero-actions { justify-content: center; }
+
+    .success-panel {
+      width: 100%;
+      max-width: 790px;
+      margin: 0 auto;
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .success-panel h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.5vw, 2.9rem);
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+    .success-panel > p { color: var(--muted); }
+    .success-clue {
+      margin: 20px 0 6px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      line-height: 1.4;
+    }
+    .share-box { margin: 18px 0; }
+    .share-box label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    .share-row {
+      display: flex;
+      gap: 8px;
+    }
+    .share-row input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: .78rem;
+    }
+    .share-row .btn { flex: 0 0 auto; }
+
+    body.modal-open { overflow: hidden; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: grid;
+      place-items: end center;
+      padding: 16px;
+      background: rgba(15, 23, 42, .48);
+      backdrop-filter: blur(3px);
+      overflow: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
+      animation: modal-in .18s ease both;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      letter-spacing: -.03em;
+    }
+    .modal-counter {
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 800;
+    }
+    .hint-menu {
+      display: grid;
+      gap: 6px;
+    }
+    .hint-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 47px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .9rem;
+      font-weight: 800;
+      text-align: left;
+      transition: border-color .15s, background .15s;
+    }
+    .hint-option:hover { border-color: var(--accent); background: rgba(15, 118, 110, .04); }
+    .hint-option.is-used { opacity: .62; }
+    .hint-option:disabled { opacity: .4; pointer-events: none; }
+    .hint-option-badge {
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hint-detail {
+      margin: 8px 0;
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+    #pistas-detalle-fragmento {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+      font-style: italic;
+    }
+    .modal .text-link {
+      display: inline-block;
+      margin-bottom: 8px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .modal-close {
+      width: 100%;
+      margin-top: 15px;
+    }
+    .modal-x {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font-size: 1.45rem;
+      line-height: 1;
+      opacity: .7;
+    }
+    .modal-x:hover { opacity: 1; background: rgba(15, 23, 42, .06); }
+    @media (min-width: 620px) {
+      .modal { place-items: center; }
+    }
+
+    .modal-card--pizarra { max-width: 620px; }
+    .pizarra-help {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+    .pizarra-clue {
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+    .pizarra-word {
+      display: inline;
+      padding: 1px 2px;
+      border-radius: 4px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background .15s, color .15s, opacity .15s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pizarra-word:hover { background: var(--accent-soft); color: var(--accent-strong); }
+    .pizarra-word.is-usada { opacity: .4; }
+    .pizarra-enum {
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .pizarra-mesa {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 7px;
+      min-height: 94px;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg-deep);
+    }
+    .pizarra-vacia {
+      width: 100%;
+      align-self: center;
+      margin: 0;
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+    }
+    .pizarra-tile {
+      width: 42px;
+      height: 50px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .pizarra-tile:hover { border-color: var(--accent); }
+    .pizarra-tile.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, .2);
+      background: var(--accent-soft);
+    }
+    .pizarra-tile.is-dragging { opacity: .35; }
+    .pizarra-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pizarra-tools button,
+    .pizarra-add button {
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .74rem;
+      font-weight: 800;
+    }
+    .pizarra-tools button:hover,
+    .pizarra-add button:hover { border-color: var(--accent); color: var(--accent-strong); }
+    .pizarra-tools button:disabled {
+      opacity: .35;
+      pointer-events: none;
+    }
+    .pizarra-add {
+      display: flex;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .pizarra-add input {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .8rem;
+      outline: none;
+    }
+    .pizarra-add input::placeholder { color: var(--muted); }
+    .pizarra-add input:focus { border-color: var(--accent); }
+    .pizarra-foot {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .69rem;
+      text-align: center;
+    }
+
+    .site-footer {
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+    }
+    .site-footer p { margin: 0; }
+    .site-footer a { color: var(--accent-strong); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+    .toast.is-error { background: var(--danger); }
+
+    .preview-placeholder {
+      width: 100%;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .create-grid { grid-template-columns: 1fr; gap: 18px; }
+      .mobile-tabs { display: flex; }
+      .preview-sticky { position: static; }
+      .create-grid[data-tab="form"] .preview-col { display: none; }
+      .create-grid[data-tab="preview"] .form-col { display: none; }
+      .create-grid[data-tab="preview"] .preview-col { display: block; }
+    }
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: 1fr; }
+      .hero { padding-top: 12px; }
+      .brand-name { display: none; }
+      .header-inner { padding: 10px 16px; }
+      .nav a { padding: 7px 9px; font-size: .8rem; }
+      .wrap { padding: 24px 16px 56px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .form-section { padding: 16px; }
+      .section-head { align-items: start; flex-direction: column; gap: 6px; }
+      .share-row { flex-direction: column; }
+      .share-row .btn { width: 100%; }
+      .play-card { border-radius: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body
+  data-vista="<?= vista ?>"
+  data-id="<?= id ?>"
+  data-app-url="<?= appUrl ?>"
+  data-uid="<?= uid ?>"
+  data-tipos="<?= tipos ?>"
+>
+  <a class="skip-link" href="#main" target="_self">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" data-home aria-label="Mi Críptico, inicio">
+        <span class="brand-mark" aria-hidden="true">M<span>c</span></span>
+        <span class="brand-name">Mi Críptico</span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#" data-nav="inicio">Inicio</a>
+        <a href="#" data-nav="crear">Crear</a>
+        <a href="#" data-nav="mis">Mis crípticos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="view-inicio" class="view" hidden>
+      <div class="hero">
+        <p class="eyebrow">Crípticos para jugar y compartir</p>
+        <h1>Una pista.<br>Un enlace.<br><em>Un reto.</em></h1>
+        <p class="hero-text">
+          Crea tu propio críptico, compártelo con quien quieras y descubre si aciertan.
+          Sin cuentas y sin complicaciones.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#" data-nav="crear">Crear un críptico</a>
+          <a class="btn btn-ghost btn-lg" href="#" data-nav="mis">Ver los míos</a>
+        </div>
+      </div>
+
+      <div class="steps" aria-label="Cómo funciona">
+        <div class="step">
+          <span>1</span>
+          <strong>Escribe la pista</strong>
+          <p>Una definición, un juego de palabras y una respuesta.</p>
+        </div>
+        <div class="step">
+          <span>2</span>
+          <strong>Publica</strong>
+          <p>Tu críptico se guarda y recibe un enlace único.</p>
+        </div>
+        <div class="step">
+          <span>3</span>
+          <strong>Comparte</strong>
+          <p>Quien abra el enlace podrá jugarlo sin registrarse.</p>
+        </div>
+      </div>
+
+      <section class="stack" aria-labelledby="recientes-titulo">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Comunidad</p>
+            <h2 id="recientes-titulo">Últimos crípticos</h2>
+          </div>
+          <a class="text-link" href="#" data-nav="crear">Crear el mío</a>
+        </div>
+        <div id="recientes-lista" class="cards"></div>
+        <div id="recientes-cargando" class="loading-row">Cargando crípticos…</div>
+        <div id="recientes-vacio" class="empty" hidden>
+          <h2>Todavía no hay crípticos</h2>
+          <p>Sé la primera persona en crear uno y compártelo con quien quieras.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#" data-nav="crear">Crear un críptico</a>
+          </div>
+        </div>
+        <p id="recientes-error" class="notice notice-error" hidden role="alert"></p>
+      </section>
+    </section>
+
+    <section id="view-crear" class="view" hidden>
+      <div id="crear-page-head" class="page-head">
+        <p class="eyebrow">Crear</p>
+        <h1>Publica un críptico</h1>
+        <p>
+          Escribe la pista, la respuesta y compártela. Se publica al instante y cualquiera
+          con el enlace podrá jugarlo.
+        </p>
+      </div>
+
+      <details id="crear-ayuda" class="help-details">
+        <summary>¿Cómo escribir un buen críptico?</summary>
+        <div class="help-details-body">
+          <ul>
+            <li>La respuesta no debería aparecer literalmente en el enunciado.</li>
+            <li>La enumeración, por ejemplo <strong>(6)</strong>, se añade automáticamente.</li>
+            <li>Las tildes no importan al comprobar; la Ñ y la N sí son distintas.</li>
+            <li>Si no sabes qué tipo de juego es, puedes dejarlo vacío.</li>
+            <li>La explicación y las pistas son opcionales, pero ayudan a aprender.</li>
+          </ul>
+        </div>
+      </details>
+
+      <form id="form-crear" class="form" novalidate>
+        <div class="mobile-tabs" role="tablist" aria-label="Formulario y vista previa">
+          <button type="button" id="tab-form" role="tab" aria-selected="true" aria-controls="col-form">Formulario</button>
+          <button type="button" id="tab-preview" role="tab" aria-selected="false" aria-controls="col-preview">Vista previa</button>
+        </div>
+
+        <div id="crear-grid" class="create-grid" data-tab="form">
+          <div id="col-form" class="create-col form-col" role="tabpanel" aria-labelledby="tab-form">
+            <section class="form-section">
+              <div class="section-title-row">
+                <h2>La pista</h2>
+                <p id="draft-status" class="draft-status" aria-live="polite"></p>
+              </div>
+
+              <label class="field">
+                <span>Enunciado <small>10–200 caracteres</small></span>
+                <textarea id="enunciado" rows="4" maxlength="200" required placeholder="Ej. Instrumento para escribir que también es una pluma de ave."></textarea>
+                <span class="field-error" id="error-enunciado"></span>
+              </label>
+
+              <label class="field">
+                <span>Respuesta <small>una palabra, 2–20 letras</small></span>
+                <input id="respuesta" class="uppercase" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="PLUMA">
+                <span class="field-error" id="error-respuesta"></span>
+              </label>
+
+              <label class="field">
+                <span>Repetir respuesta <small>para evitar errores</small></span>
+                <input id="confirmacion" class="uppercase" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="PLUMA">
+                <span class="field-error" id="error-confirmacion"></span>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Tipos de juego <small>opcional</small></span>
+                <div id="tipos-chips" class="chips" role="group" aria-label="Tipos de juego"></div>
+              </div>
+            </section>
+
+            <section id="seccion-segmentos" class="form-section">
+              <h2>Segmentos del críptico</h2>
+              <p class="help-text">
+                Opcional. Marca palabras del enunciado y asigna cada parte a su rol.
+                Puedes seleccionar un rango de palabras o usar el rango fino.
+                La enumeración final se calcula sola y no forma parte del editor.
+              </p>
+
+              <div class="segment-toolbar">
+                <div class="segment-modes" role="group" aria-label="Modo de selección">
+                  <button type="button" class="segment-mode" data-modo="palabras" aria-pressed="true">Palabras</button>
+                  <button type="button" class="segment-mode" data-modo="fino" aria-pressed="false">Rango fino</button>
+                </div>
+                <p id="segmento-ayuda-modo" class="help-text">
+                  Haz clic en una palabra; un segundo clic en otra marca un rango de palabras.
+                </p>
+              </div>
+
+              <div id="segmento-clue" class="segment-clue" tabindex="-1" aria-label="Enunciado para marcar segmentos">
+                <p class="preview-placeholder">Escribe el enunciado para poder marcar segmentos.</p>
+              </div>
+
+              <div id="segmento-panel" class="segment-panel" hidden>
+                <div class="segment-panel-head">
+                  <p>«<span id="segmento-texto"></span>»</p>
+                  <button type="button" class="btn btn-ghost btn-sm" id="segmento-cancelar">Cancelar</button>
+                </div>
+                <div class="segment-roles" role="group" aria-label="Rol del segmento">
+                  <button type="button" data-rol="definicion">Definición</button>
+                  <button type="button" data-rol="relleno">Relleno</button>
+                  <button type="button" data-rol="indicador">Indicador</button>
+                  <button type="button" data-rol="conector">Conector</button>
+                </div>
+              </div>
+
+              <div id="segmentos-lista" class="segment-list"></div>
+              <p id="segmentos-error" class="notice notice-error" hidden role="alert"></p>
+              <p class="help-text">
+                Pistas disponibles con este desglose: <strong>Definición · Indicador · Relleno · Letra (siempre)</strong>.
+                La pista extra se añade si la escribes.
+              </p>
+
+              <input id="definicion" type="hidden">
+              <input id="indicador" type="hidden">
+              <input id="relleno" type="hidden">
+              <input id="conector" type="hidden">
+              <input id="segmentos-json" type="hidden">
+            </section>
+
+            <section class="form-section">
+              <h2>Pistas y explicación</h2>
+              <label class="field">
+                <span>Pista extra <small>10–200 caracteres</small></span>
+                <input id="ayuda" type="text" maxlength="200" autocomplete="off" placeholder="Un consejo general para quien lo juegue">
+                <span class="field-error" id="error-ayuda"></span>
+              </label>
+
+              <label class="field">
+                <span>Explicación del desglose <small>20–500 caracteres</small></span>
+                <textarea id="explicacion" rows="4" maxlength="500" placeholder="Cuenta cómo se resuelve, sin destripar la gracia antes de tiempo."></textarea>
+                <span class="field-error" id="error-explicacion"></span>
+              </label>
+
+              <details id="ayudas-segmentos" class="advanced">
+                <summary>Personalizar ayudas por segmento <span aria-hidden="true">opcional</span></summary>
+                <div class="advanced-body">
+                  <p class="help-text">
+                    Si dejas una ayuda vacía, se generará una frase genérica usando el fragmento.
+                  </p>
+                  <p id="ayudas-segmentos-vacio" class="help-text">
+                    Marca un segmento de definición, indicador o relleno para personalizar su ayuda.
+                  </p>
+                  <div id="ayudas-segmentos-campos" class="field-grid" hidden>
+                    <label class="field" data-help-rol="definicion">
+                      <span>Ayuda de definición <small>20–200</small></span>
+                      <input id="ayuda-definicion" type="text" maxlength="200" autocomplete="off" placeholder="La definición es...">
+                      <span class="field-error" id="error-ayuda-definicion"></span>
+                    </label>
+                    <label class="field" data-help-rol="indicador">
+                      <span>Ayuda de indicador <small>20–200</small></span>
+                      <input id="ayuda-indicador" type="text" maxlength="200" autocomplete="off" placeholder="El indicador es...">
+                      <span class="field-error" id="error-ayuda-indicador"></span>
+                    </label>
+                    <label class="field" data-help-rol="relleno">
+                      <span>Ayuda de relleno <small>20–200</small></span>
+                      <input id="ayuda-relleno" type="text" maxlength="200" autocomplete="off" placeholder="El relleno es...">
+                      <span class="field-error" id="error-ayuda-relleno"></span>
+                    </label>
+                  </div>
+                </div>
+              </details>
+            </section>
+
+            <section class="form-section">
+              <h2>Tu perfil de autor</h2>
+              <label class="field">
+                <span>Tu nombre <small>obligatorio, 2–30 caracteres</small></span>
+                <input id="autor" type="text" maxlength="30" autocomplete="name" required placeholder="Tu nombre o apodo">
+                <span class="field-error" id="error-autor"></span>
+              </label>
+              <label class="check">
+                <input id="mostrar-autor" type="checkbox" checked>
+                <span>Quiero mostrar mi nombre en el críptico</span>
+              </label>
+              <p class="help-text">
+                Si lo desmarcas, aparecerá como “Anónimo”. El nombre se guarda igualmente
+                en el registro privado.
+              </p>
+            </section>
+          </div>
+
+          <aside id="col-preview" class="create-col preview-col" role="tabpanel" aria-labelledby="tab-preview">
+            <div class="preview-sticky">
+              <p class="preview-label">Vista previa</p>
+              <article class="play-card preview-card">
+                <p class="byline" id="preview-autor">Pista creada por…</p>
+                <h3 class="clue">
+                  <span id="preview-enunciado">Escribe el enunciado de tu pista…</span>
+                  <span class="clue-meta-inline">
+                    <span class="enum" id="preview-enumeracion"></span>
+                    <span class="types" id="preview-tipos"></span>
+                  </span>
+                </h3>
+                <div class="letters" id="preview-letras">
+                  <p class="preview-placeholder">Las casillas aparecerán al escribir la respuesta.</p>
+                </div>
+                <div class="play-actions">
+                  <button type="button" class="btn btn-primary" id="preview-comprobar">Comprobar</button>
+                  <button type="button" class="btn btn-soft" id="preview-pistas" aria-expanded="false" aria-controls="preview-pistas-panel">Pistas</button>
+                </div>
+                <p id="preview-resultado" class="play-message" aria-live="polite"></p>
+                <div id="preview-pistas-panel" class="hints" hidden></div>
+              </article>
+              <p class="preview-note">Así lo verán quienes abran tu enlace.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary btn-lg" id="btn-publicar">Publicar críptico</button>
+          <button type="button" class="btn btn-ghost" id="btn-descartar">Descartar borrador</button>
+          <p id="crear-error" class="notice notice-error" hidden role="alert"></p>
+        </div>
+      </form>
+
+      <div id="crear-exito" class="success-panel" hidden>
+        <p class="eyebrow">Publicado</p>
+        <h1>Tu críptico ya está listo</h1>
+        <p>Comparte este enlace con quien quieras. No necesita cuenta para jugar.</p>
+        <p id="exito-enunciado" class="success-clue"></p>
+        <p id="exito-autor" class="byline"></p>
+        <p id="exito-anonimo" class="help-text" hidden>Este críptico se muestra como anónimo.</p>
+
+        <div class="share-box">
+          <label for="share-link">Enlace para jugar</label>
+          <div class="share-row">
+            <input id="share-link" type="text" readonly>
+            <button type="button" class="btn btn-primary" id="btn-copiar" data-copy-input="share-link">Copiar</button>
+          </div>
+        </div>
+
+        <div class="share-actions">
+          <a class="btn btn-accent" id="btn-whatsapp" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+          <a class="btn btn-ghost" id="btn-jugar-ahora" href="#" target="_top">Jugar ahora</a>
+          <a class="btn btn-ghost" href="#" data-nav="crear">Crear otro</a>
+          <a class="text-link" href="#" data-nav="mis">Mis crípticos</a>
+        </div>
+        <p id="exito-error" class="notice notice-error" hidden role="alert"></p>
+      </div>
+    </section>
+
+    <section id="view-jugar" class="view" hidden>
+      <div id="jugar-cargando" class="loading-row">Cargando críptico…</div>
+
+      <div id="jugar-error" class="empty" hidden>
+        <h1>No se pudo abrir el críptico</h1>
+        <p id="jugar-error-texto">Puede que el enlace esté mal escrito o que el críptico ya no esté disponible.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" data-nav="inicio">Volver al inicio</a>
+          <a class="btn btn-ghost" href="#" data-nav="crear">Crear uno</a>
+        </div>
+      </div>
+
+      <div id="jugar-contenido" class="play-wrap" hidden>
+        <article class="play-card">
+          <p class="byline" id="jugar-autor"></p>
+          <h1 class="clue">
+            <span id="jugar-enunciado"></span>
+            <span class="clue-meta-inline">
+              <span class="enum" id="jugar-enumeracion"></span>
+              <span class="types" id="jugar-tipos"></span>
+            </span>
+          </h1>
+
+          <div id="jugar-letras" class="letters" role="group" aria-label="Letras de la respuesta"></div>
+          <div id="jugar-leyenda" class="clue-legend" hidden aria-label="Colores de las pistas reveladas"></div>
+
+          <div class="play-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-comprobar">Comprobar</button>
+            <button type="button" class="btn btn-soft" id="btn-pistas" hidden aria-haspopup="dialog">Pistas</button>
+            <button type="button" class="btn btn-ghost" id="btn-pizarra" aria-haspopup="dialog">Pizarra</button>
+          </div>
+
+          <p id="jugar-mensaje" class="play-message" aria-live="polite"></p>
+
+          <section id="jugar-solucion" class="solution" hidden>
+            <p class="eyebrow">Resuelto</p>
+            <h2>La respuesta es <span id="solucion-respuesta"></span></h2>
+            <p id="solucion-explicacion"></p>
+            <div id="solucion-anatomia" class="anatomy"></div>
+            <div class="solution-actions">
+              <button type="button" class="btn btn-soft btn-sm" id="btn-copiar-jugar" data-copy-id="">Copiar enlace</button>
+              <a class="btn btn-ghost btn-sm" id="btn-whatsapp-jugar" href="#" target="_blank" rel="noopener">Compartir</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reintentar">Volver a jugar</button>
+              <a class="text-link" href="#" data-nav="crear">Crea el tuyo</a>
+            </div>
+          </section>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="view-mis" class="view" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Tu navegador</p>
+        <h1>Mis crípticos</h1>
+        <p>
+          Estos son los crípticos creados desde este navegador. Si borras los datos del
+          navegador, dejarás de verlos aquí.
+        </p>
+        <div class="hero-actions" style="margin-top:16px">
+          <a class="btn btn-primary" href="#" data-nav="crear">Crear otro</a>
+        </div>
+      </div>
+      <div id="mis-lista" class="cards"></div>
+      <div id="mis-cargando" class="loading-row">Cargando tus crípticos…</div>
+      <div id="mis-vacio" class="empty" hidden>
+        <h2>Todavía no has creado ninguno</h2>
+        <p>Cuando publiques un críptico desde este navegador, aparecerá aquí con su enlace.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" data-nav="crear">Crear mi primer críptico</a>
+        </div>
+      </div>
+      <p id="mis-error" class="notice notice-error" hidden role="alert"></p>
+    </section>
+
+    <section id="view-no-encontrado" class="view" hidden>
+      <div class="empty">
+        <p class="eyebrow">Enlace no válido</p>
+        <h1>No encontramos ese críptico</h1>
+        <p>Puede que el enlace esté mal escrito o que el críptico ya no esté disponible.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" data-nav="inicio">Volver al inicio</a>
+          <a class="btn btn-ghost" href="#" data-nav="crear">Crear uno</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Mi Críptico — una pista, un enlace, un reto. · <a href="#" data-nav="crear">Crear un críptico</a></p>
+  </footer>
+
+  <div id="modal-pistas" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pistas-titulo">
+      <div class="modal-head">
+        <h2 id="pistas-titulo">Ayuda</h2>
+        <span id="pistas-contador" class="modal-counter">Llevas 0</span>
+      </div>
+
+      <div id="pistas-menu">
+        <p class="help-text">Elige qué pista quieres ver.</p>
+        <div id="pistas-opciones" class="hint-menu"></div>
+      </div>
+
+      <div id="pistas-detalle" hidden>
+        <button type="button" class="text-link" id="pistas-volver">← Volver a las pistas</button>
+        <p class="eyebrow" id="pistas-detalle-label"></p>
+        <p id="pistas-detalle-texto" class="hint-detail"></p>
+        <p id="pistas-detalle-fragmento" class="hint-fragment"></p>
+      </div>
+
+      <button type="button" class="btn btn-ghost btn-lg modal-close" id="pistas-cerrar">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="modal-pizarra" class="modal" hidden>
+    <div class="modal-card modal-card--pizarra" role="dialog" aria-modal="true" aria-labelledby="pizarra-titulo">
+      <div class="modal-head">
+        <h2 id="pizarra-titulo">Pizarra</h2>
+        <button type="button" class="modal-x" id="pizarra-cerrar" aria-label="Cerrar la pizarra">×</button>
+      </div>
+
+      <p id="pizarra-ayuda" class="pizarra-help">
+        Toca una palabra para llevar sus letras a la mesa. Arrástralas o toca dos letras para reordenarlas.
+      </p>
+
+      <div id="pizarra-clue" class="pizarra-clue" aria-label="Enunciado para la pizarra"></div>
+
+      <div id="pizarra-mesa-wrap">
+        <div id="pizarra-mesa" class="pizarra-mesa" aria-label="Mesa de letras">
+          <p class="pizarra-vacia">Toca una palabra del enunciado para traer sus letras.</p>
+        </div>
+
+        <div class="pizarra-tools">
+          <button type="button" data-pizarra-accion="mezclar">Mezclar</button>
+          <button type="button" data-pizarra-accion="invertir">Invertir</button>
+          <button type="button" data-pizarra-accion="rueda">Rueda</button>
+          <button type="button" data-pizarra-accion="deshacer">Deshacer</button>
+          <button type="button" data-pizarra-accion="vaciar">Vaciar</button>
+        </div>
+
+        <div class="pizarra-add">
+          <input id="pizarra-input" type="text" maxlength="60" autocomplete="off" placeholder="Escribe otra palabra…">
+          <button type="button" id="pizarra-agregar">+ Agregar</button>
+        </div>
+      </div>
+
+      <p class="pizarra-foot">Se guarda solo en este navegador.</p>
+      <button type="button" class="btn btn-ghost btn-lg modal-close" id="pizarra-cerrar-bottom">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TIPOS_FALLBACK = [
+        'Anagrama',
+        'Palabra escondida',
+        'Selector',
+        'Reverso',
+        'Contenedor',
+        'Sustracción',
+        'Homófono / Onomatopeya',
+        'Doble definición',
+        'Definición críptica',
+        'Sustitutos / Misceláneas'
+      ];
+
+      var BOOT = {
+        vista: document.body.getAttribute('data-vista') || 'inicio',
+        id: (document.body.getAttribute('data-id') || '').toUpperCase(),
+        appUrl: document.body.getAttribute('data-app-url') || '',
+        uid: document.body.getAttribute('data-uid') || '',
+        tipos: (document.body.getAttribute('data-tipos') || '').split('|').filter(function (t) { return !!t; })
+      };
+
+      if (!BOOT.tipos.length) BOOT.tipos = TIPOS_FALLBACK;
+
+      var STORAGE = {
+        uid: 'mc_uid',
+        autor: 'mc_autor',
+        borrador: 'mc_borrador_v1',
+        jugadas: 'mc_jugadas_v1',
+        pizarra: 'mc_pizarra_'
+      };
+
+      var VIEWS = {
+        inicio: 'view-inicio',
+        crear: 'view-crear',
+        creado: 'view-crear',
+        jugar: 'view-jugar',
+        mis: 'view-mis',
+        'no-encontrado': 'view-no-encontrado'
+      };
+
+      var state = {
+        uid: '',
+        criptico: null,
+        pistas: null,
+        jugadas: {},
+        previewLetras: 0,
+        previewPistasAbiertas: false,
+        draftTimer: null,
+        toastTimer: null,
+        checking: false,
+        publishing: false,
+        playInputs: [],
+        segmentos: [],
+        seleccionSegmento: null,
+        modoSegmentos: 'palabras',
+        segmentoTimer: null,
+        focoAnterior: null,
+        cargandoPista: false,
+        pizarra: null,
+        pizarraArrastre: null
+      };
+
+      var ROLES = {
+        definicion: { etiqueta: 'Definición', clase: 'seg-role-definicion' },
+        relleno: { etiqueta: 'Relleno', clase: 'seg-role-relleno' },
+        indicador: { etiqueta: 'Indicador', clase: 'seg-role-indicador' },
+        conector: { etiqueta: 'Conector', clase: 'seg-role-conector' }
+      };
+      var ROLES_ORDEN = ['definicion', 'relleno', 'indicador', 'conector'];
+      var ROLES_CON_AYUDA = ['definicion', 'indicador', 'relleno'];
+
+      var ERROR_MAP = {
+        autor: { input: '#autor', error: '#error-autor' },
+        enunciado: { input: '#enunciado', error: '#error-enunciado' },
+        respuesta: { input: '#respuesta', error: '#error-respuesta' },
+        confirmacion: { input: '#confirmacion', error: '#error-confirmacion' },
+        ayuda: { input: '#ayuda', error: '#error-ayuda' },
+        ayudaDefinicion: { input: '#ayuda-definicion', error: '#error-ayuda-definicion' },
+        ayudaIndicador: { input: '#ayuda-indicador', error: '#error-ayuda-indicador' },
+        ayudaRelleno: { input: '#ayuda-relleno', error: '#error-ayuda-relleno' },
+        explicacion: { input: '#explicacion', error: '#error-explicacion' }
+      };
+
+      /* ------------------------------------------------------------ */
+      /* Utilidades DOM                                               */
+      /* ------------------------------------------------------------ */
+
+      function qs(sel, root) {
+        return (root || document).querySelector(sel);
+      }
+
+      function qsa(sel, root) {
+        return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+      }
+
+      function crear(tag, clase, texto) {
+        var el = document.createElement(tag);
+        if (clase) el.className = clase;
+        if (texto !== undefined && texto !== null) el.textContent = texto;
+        return el;
+      }
+
+      function limpiarNodo(el) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function mostrar(el, visible) {
+        if (el) el.hidden = !visible;
+      }
+
+      function scrollTop() {
+        try { window.scrollTo(0, 0); } catch (err) {}
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Fechas y textos                                              */
+      /* ------------------------------------------------------------ */
+
+      function fechaCorta(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        try {
+          return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(d);
+        } catch (err) {
+          return d.toLocaleDateString();
+        }
+      }
+
+      function plural(n, singular, plural_) {
+        return n + ' ' + (n === 1 ? singular : plural_);
+      }
+
+      function normalizarRespuestaJS(valor) {
+        var s = String(valor == null ? '' : valor).trim().toUpperCase();
+        s = s.replace(/Ñ/g, '\u0001');
+        if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return s.replace(/\u0001/g, 'Ñ');
+      }
+
+      function normalizarComparacionJS(valor) {
+        var s = String(valor == null ? '' : valor).toUpperCase();
+        s = s.replace(/Ñ/g, 'N');
+        if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return s;
+      }
+
+      function normalizarLetra(valor) {
+        var s = normalizarRespuestaJS(valor);
+        return s.replace(/[^A-ZÑ]/g, '');
+      }
+
+      function quitarEnumeracionJS(texto, respuesta) {
+        var letras = normalizarRespuestaJS(respuesta).length;
+        if (letras < 2) return String(texto || '').trim();
+        var re = new RegExp('\\s*\\(\\s*' + letras + '\\s*\\)\\s*$');
+        return String(texto || '').replace(re, '').trim();
+      }
+
+      function contieneFragmentoJS(enunciado, fragmento) {
+        return normalizarComparacionJS(enunciado).indexOf(normalizarComparacionJS(fragmento)) !== -1;
+      }
+
+      function mensajeError(err) {
+        if (!err) return 'Ha ocurrido un error. Inténtalo de nuevo.';
+        if (typeof err === 'string') return err;
+        if (err.message) return err.message;
+        return 'Ha ocurrido un error. Inténtalo de nuevo.';
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Almacenamiento y UID                                         */
+      /* ------------------------------------------------------------ */
+
+      function storageGet(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function storageRemove(key) {
+        try { window.localStorage.removeItem(key); } catch (err) {}
+      }
+
+      function leerCookie(nombre) {
+        try {
+          var partes = document.cookie ? document.cookie.split('; ') : [];
+          for (var i = 0; i < partes.length; i++) {
+            var idx = partes[i].indexOf('=');
+            if (idx === -1) continue;
+            if (partes[i].slice(0, idx) === nombre) {
+              return decodeURIComponent(partes[i].slice(idx + 1));
+            }
+          }
+        } catch (err) {}
+        return '';
+      }
+
+      function guardarCookie(nombre, valor, dias) {
+        try {
+          var secure = location.protocol === 'https:' ? '; Secure' : '';
+          var sameSite = location.protocol === 'https:' ? '; SameSite=None' : '; SameSite=Lax';
+          document.cookie = nombre + '=' + encodeURIComponent(valor) +
+            '; Max-Age=' + (dias * 86400) + '; Path=/' + sameSite + secure;
+        } catch (err) {}
+      }
+
+      function generarUID() {
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+        } catch (err) {}
+
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            var bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 15) | 64;
+            bytes[8] = (bytes[8] & 63) | 128;
+            var hex = '';
+            for (var i = 0; i < bytes.length; i++) {
+              hex += ('0' + bytes[i].toString(16)).slice(-2);
+            }
+            return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+          }
+        } catch (err) {}
+
+        return 'mc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function uidValido(uid) {
+        return /^[A-Za-z0-9-]{8,64}$/.test(String(uid || ''));
+      }
+
+      function obtenerUID() {
+        var uid = storageGet(STORAGE.uid);
+        if (!uidValido(uid) && uidValido(BOOT.uid)) uid = BOOT.uid;
+        if (!uidValido(uid)) uid = leerCookie('mc_uid');
+        if (!uidValido(uid)) uid = generarUID();
+
+        storageSet(STORAGE.uid, uid);
+        guardarCookie('mc_uid', uid, 365);
+        return uid;
+      }
+
+      function leerJSON(key, porDefecto) {
+        var raw = storageGet(key);
+        if (!raw) return porDefecto;
+        try {
+          var data = JSON.parse(raw);
+          return data && typeof data === 'object' ? data : porDefecto;
+        } catch (err) {
+          return porDefecto;
+        }
+      }
+
+      function guardarJSON(key, data) {
+        return storageSet(key, JSON.stringify(data));
+      }
+
+      function cargarJugadas() {
+        state.jugadas = leerJSON(STORAGE.jugadas, {});
+      }
+
+      function guardarJugadas() {
+        guardarJSON(STORAGE.jugadas, state.jugadas);
+      }
+
+      /* ------------------------------------------------------------ */
+      /* API                                                          */
+      /* ------------------------------------------------------------ */
+
+      function llamar(nombre, args) {
+        return new Promise(function (resolve, reject) {
+          try {
+            if (!window.google || !google.script || !google.script.run) {
+              throw new Error('No se pudo conectar con Google Apps Script. Abre la página desde la URL de la aplicación.');
+            }
+
+            var runner = google.script.run
+              .withSuccessHandler(function (res) { resolve(res); })
+              .withFailureHandler(function (err) { reject(err); });
+
+            args = args || [];
+
+            if (nombre === 'listarRecientes') {
+              runner.listarRecientes();
+            } else if (nombre === 'listarMisCripticos') {
+              runner.listarMisCripticos(args[0]);
+            } else if (nombre === 'crearCriptico') {
+              runner.crearCriptico(args[0]);
+            } else if (nombre === 'obtenerCriptico') {
+              runner.obtenerCriptico(args[0]);
+            } else if (nombre === 'obtenerPistas') {
+              runner.obtenerPistas(args[0]);
+            } else if (nombre === 'obtenerPista') {
+              runner.obtenerPista(args[0], args[1]);
+            } else if (nombre === 'obtenerLetra') {
+              runner.obtenerLetra(args[0], args[1]);
+            } else if (nombre === 'comprobarRespuesta') {
+              runner.comprobarRespuesta(args[0], args[1], args[2], args[3], args[4]);
+            } else {
+              throw new Error('La función del servidor no está disponible: ' + nombre);
+            }
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function api(nombre, args) {
+        return llamar(nombre, args).then(function (res) {
+          if (!res || res.ok === false) {
+            throw new Error(res && res.error ? res.error : 'No se pudo completar la operación.');
+          }
+          return res;
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* URLs, navegación y toast                                     */
+      /* ------------------------------------------------------------ */
+
+      function urlApp(query) {
+        var base = BOOT.appUrl;
+        if (!base) return '#';
+        if (!query) return base;
+        return base + (base.indexOf('?') === -1 ? '?' : '&') + query;
+      }
+
+      function urlVista(vista) {
+        return urlApp(vista === 'inicio' ? '' : 'vista=' + encodeURIComponent(vista));
+      }
+
+      function urlJugar(id) {
+        return urlApp('p=' + encodeURIComponent(id));
+      }
+
+      function configurarEnlaces() {
+        qsa('[data-home]').forEach(function (a) {
+          a.href = urlApp('');
+        });
+
+        qsa('[data-nav]').forEach(function (a) {
+          var vista = a.getAttribute('data-nav');
+          a.href = urlVista(vista);
+          var activa = vista === BOOT.vista || (BOOT.vista === 'creado' && vista === 'crear');
+          a.classList.toggle('is-active', activa);
+        });
+
+        var shareInput = qs('#share-link');
+        if (shareInput) {
+          shareInput.addEventListener('focus', function () { this.select(); });
+          shareInput.addEventListener('click', function () { this.select(); });
+        }
+      }
+
+      function mostrarVista(vista) {
+        qsa('.view').forEach(function (v) { v.hidden = true; });
+        var id = VIEWS[vista] || VIEWS.inicio;
+        var el = qs('#' + id);
+        if (el) el.hidden = false;
+
+        var titulos = {
+          inicio: 'Mi Críptico — crea y comparte crípticos',
+          crear: 'Crear un críptico — Mi Críptico',
+          creado: 'Críptico publicado — Mi Críptico',
+          jugar: 'Jugar — Mi Críptico',
+          mis: 'Mis crípticos — Mi Críptico',
+          'no-encontrado': 'No encontrado — Mi Críptico'
+        };
+        document.title = titulos[vista] || 'Mi Críptico';
+
+        qsa('[data-nav]').forEach(function (a) {
+          var v = a.getAttribute('data-nav');
+          a.classList.toggle('is-active', v === vista || (vista === 'creado' && v === 'crear'));
+        });
+
+        scrollTop();
+      }
+
+      function toast(mensaje, esError) {
+        var el = qs('#toast');
+        if (!el) return;
+
+        el.textContent = mensaje;
+        el.classList.toggle('is-error', !!esError);
+        el.hidden = false;
+
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          el.hidden = true;
+        }, 3200);
+      }
+
+      function setBusy(btn, busy, texto) {
+        if (!btn) return;
+
+        if (busy) {
+          if (!btn.dataset.originalLabel) btn.dataset.originalLabel = btn.textContent;
+          btn.disabled = true;
+          btn.setAttribute('aria-busy', 'true');
+          if (texto) btn.textContent = texto;
+        } else {
+          btn.disabled = false;
+          btn.removeAttribute('aria-busy');
+          if (btn.dataset.originalLabel) {
+            btn.textContent = btn.dataset.originalLabel;
+            delete btn.dataset.originalLabel;
+          }
+        }
+      }
+
+      function copiarTexto(texto) {
+        return new Promise(function (resolve, reject) {
+          function fallback() {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = texto;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.top = '-2000px';
+              ta.style.left = '-2000px';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              ta.setSelectionRange(0, ta.value.length);
+              var ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) resolve();
+              else reject(new Error('No se pudo copiar.'));
+            } catch (err) {
+              reject(err);
+            }
+          }
+
+          if (texto == null || texto === '') {
+            reject(new Error('No hay ningún enlace que copiar.'));
+            return;
+          }
+
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(texto).then(resolve).catch(fallback);
+              return;
+            }
+          } catch (err) {}
+
+          fallback();
+        });
+      }
+
+      function copiarEnlace(id) {
+        var url = id ? urlJugar(id) : '';
+        if ((!url || url === '#') && state.criptico && state.criptico.id === id) {
+          url = state.criptico.url || '';
+        }
+        if (!url || url === '#') {
+          toast('No se pudo generar el enlace. Recarga la página desde la URL de la app.', true);
+          return;
+        }
+
+        copiarTexto(url).then(function () {
+          toast('Enlace copiado');
+        }).catch(function () {
+          if (qs('#share-link')) {
+            qs('#share-link').value = url;
+            qs('#share-link').focus();
+            toast('No se pudo copiar automáticamente. El enlace está seleccionado.', true);
+          } else {
+            try { window.prompt('Copia este enlace:', url); } catch (err) {}
+            toast('No se pudo copiar automáticamente.', true);
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Tarjetas                                                     */
+      /* ------------------------------------------------------------ */
+
+      function crearPill(texto, extra) {
+        return crear('span', 'pill' + (extra ? ' ' + extra : ''), texto);
+      }
+
+      function crearTarjeta(item, esMio) {
+        var card = crear('article', 'card' + (item.activo === false ? ' card--inactive' : ''));
+        var top = crear('div', 'card-top');
+
+        top.appendChild(crearPill(plural(item.letras || 0, 'letra', 'letras'), 'pill--accent'));
+
+        if (item.activo === false) top.appendChild(crearPill('Oculto', 'pill--warning'));
+        if (esMio && item.mostrarAutor === false) top.appendChild(crearPill('Anónimo'));
+
+        card.appendChild(top);
+
+        var clue = crear('h3', 'card-clue', item.enunciado || 'Sin enunciado');
+        clue.title = item.enunciado || '';
+        card.appendChild(clue);
+
+        var autor = item.autor === 'Anónimo' ? 'Anónimo' : item.autor;
+        var fecha = fechaCorta(item.creadoEn);
+        var meta = autor + (fecha ? ' · ' + fecha : '');
+        card.appendChild(crear('p', 'card-meta', meta));
+
+        if (item.tipos && item.tipos.length) {
+          var types = crear('div', 'card-types');
+          var max = 3;
+          item.tipos.slice(0, max).forEach(function (tipo) {
+            types.appendChild(crearPill(tipo));
+          });
+          if (item.tipos.length > max) {
+            types.appendChild(crearPill('+' + (item.tipos.length - max)));
+          }
+          card.appendChild(types);
+        }
+
+        var partes = [];
+        if (item.jugadas) partes.push(plural(item.jugadas, 'jugada', 'jugadas'));
+        if (item.resueltos) partes.push(plural(item.resueltos, 'resuelto', 'resueltos'));
+        if (item.tienePistas) partes.push('con pistas');
+        if (!partes.length) partes.push('Recién creado');
+        card.appendChild(crear('p', 'card-counts', partes.join(' · ')));
+
+        var actions = crear('div', 'card-actions');
+
+        if (item.activo === false) {
+          actions.appendChild(crear('span', 'btn btn-ghost btn-sm is-disabled', 'No disponible'));
+        } else {
+          var jugar = crear('a', 'btn btn-primary btn-sm', 'Jugar');
+          var juegoUrl = urlJugar(item.id);
+          if (!juegoUrl || juegoUrl === '#') juegoUrl = item.url || '#';
+          jugar.href = juegoUrl;
+          jugar.target = '_top';
+          actions.appendChild(jugar);
+        }
+
+        var copiar = crear('button', 'btn btn-ghost btn-sm', 'Copiar enlace');
+        copiar.type = 'button';
+        copiar.setAttribute('data-copy-id', item.id);
+        actions.appendChild(copiar);
+
+        card.appendChild(actions);
+        return card;
+      }
+
+      function renderLista(container, items, esMio) {
+        limpiarNodo(container);
+        items.forEach(function (item) {
+          container.appendChild(crearTarjeta(item, esMio));
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Inicio                                                       */
+      /* ------------------------------------------------------------ */
+
+      function initInicio() {
+        mostrarVista('inicio');
+        var lista = qs('#recientes-lista');
+        var cargando = qs('#recientes-cargando');
+        var vacio = qs('#recientes-vacio');
+        var error = qs('#recientes-error');
+
+        cargando.hidden = false;
+        vacio.hidden = true;
+        error.hidden = true;
+
+        api('listarRecientes').then(function (res) {
+          cargando.hidden = true;
+          var items = res.items || [];
+          if (!items.length) {
+            vacio.hidden = false;
+            return;
+          }
+          renderLista(lista, items, false);
+        }).catch(function (err) {
+          cargando.hidden = true;
+          error.hidden = false;
+          error.textContent = mensajeError(err);
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Crear                                                        */
+      /* ------------------------------------------------------------ */
+
+      function initCrear() {
+        mostrarVista('crear');
+        mostrarFormulario(true);
+        generarChips();
+        configurarTabs();
+        configurarEditorSegmentos();
+        cargarBorrador();
+        configurarEventosFormulario();
+        sincronizarSegmentosDesdeCampos();
+        sincronizarSegmentosConEnunciado();
+        actualizarEditorSegmentos();
+        actualizarPreview();
+      }
+
+      function mostrarFormulario(mostrar) {
+        var form = qs('#form-crear');
+        var exito = qs('#crear-exito');
+        var head = qs('#crear-page-head');
+        var ayuda = qs('#crear-ayuda');
+        if (form) form.hidden = !mostrar;
+        if (exito) exito.hidden = mostrar;
+        if (head) head.hidden = !mostrar;
+        if (ayuda) ayuda.hidden = !mostrar;
+      }
+
+      function generarChips() {
+        var cont = qs('#tipos-chips');
+        if (!cont) return;
+        limpiarNodo(cont);
+
+        BOOT.tipos.forEach(function (tipo) {
+          var chip = crear('button', 'chip', tipo);
+          chip.type = 'button';
+          chip.setAttribute('aria-pressed', 'false');
+          chip.dataset.tipo = tipo;
+          chip.addEventListener('click', function () {
+            var pressed = chip.getAttribute('aria-pressed') === 'true';
+            chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+            actualizarPreview();
+            programarGuardado();
+          });
+          cont.appendChild(chip);
+        });
+      }
+
+      function tiposSeleccionados() {
+        return qsa('#tipos-chips .chip[aria-pressed="true"]').map(function (chip) {
+          return chip.dataset.tipo;
+        });
+      }
+
+      function marcarTipos(tipos) {
+        var set = {};
+        (tipos || []).forEach(function (t) { set[t] = true; });
+        qsa('#tipos-chips .chip').forEach(function (chip) {
+          chip.setAttribute('aria-pressed', set[chip.dataset.tipo] ? 'true' : 'false');
+        });
+      }
+
+      function configurarTabs() {
+        var tabForm = qs('#tab-form');
+        var tabPreview = qs('#tab-preview');
+        var grid = qs('#crear-grid');
+        if (!tabForm || !tabPreview || !grid) return;
+
+        function setTab(tab) {
+          grid.dataset.tab = tab;
+          tabForm.setAttribute('aria-selected', tab === 'form' ? 'true' : 'false');
+          tabPreview.setAttribute('aria-selected', tab === 'preview' ? 'true' : 'false');
+          if (tab === 'preview') actualizarPreview();
+          scrollTop();
+        }
+
+        tabForm.addEventListener('click', function () { setTab('form'); });
+        tabPreview.addEventListener('click', function () { setTab('preview'); });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Editor de segmentos                                          */
+      /* ------------------------------------------------------------ */
+
+      function configurarEditorSegmentos() {
+        var clue = qs('#segmento-clue');
+        if (!clue) return;
+
+        qsa('.segment-mode').forEach(function (boton) {
+          boton.addEventListener('click', function () {
+            cambiarModoSegmentos(boton.dataset.modo);
+          });
+        });
+
+        clue.addEventListener('click', function (event) {
+          if (state.modoSegmentos !== 'palabras') return;
+          seleccionarPalabraSegmento(event);
+        });
+
+        var panel = qs('#segmento-panel');
+        panel.addEventListener('click', function (event) {
+          var boton = event.target.closest ? event.target.closest('[data-rol]') : null;
+          if (boton) asignarSegmento(boton.dataset.rol);
+        });
+
+        qs('#segmento-cancelar').addEventListener('click', function () {
+          state.seleccionSegmento = null;
+          actualizarEditorSegmentos();
+        });
+
+        qs('#segmentos-lista').addEventListener('click', function (event) {
+          var boton = event.target.closest ? event.target.closest('[data-quitar-index]') : null;
+          if (boton) quitarSegmento(Number(boton.dataset.quitarIndex));
+        });
+
+        document.addEventListener('selectionchange', function () {
+          if (state.modoSegmentos !== 'fino') return;
+          if (state.segmentoTimer) clearTimeout(state.segmentoTimer);
+          state.segmentoTimer = setTimeout(capturarSeleccionFina, 260);
+        });
+
+        clue.addEventListener('mouseup', function () {
+          if (state.modoSegmentos !== 'fino') return;
+          if (state.segmentoTimer) clearTimeout(state.segmentoTimer);
+          state.segmentoTimer = setTimeout(capturarSeleccionFina, 40);
+        });
+
+        clue.addEventListener('touchend', function () {
+          if (state.modoSegmentos !== 'fino') return;
+          if (state.segmentoTimer) clearTimeout(state.segmentoTimer);
+          state.segmentoTimer = setTimeout(capturarSeleccionFina, 300);
+        });
+      }
+
+      function obtenerEnunciadoLimpio() {
+        var respuesta = qs('#respuesta') ? qs('#respuesta').value : '';
+        var raw = qs('#enunciado') ? qs('#enunciado').value : '';
+        return quitarEnumeracionJS(raw, respuesta);
+      }
+
+      function segmentosDeRol(rol) {
+        return state.segmentos.filter(function (segmento) {
+          return segmento.rol === rol;
+        });
+      }
+
+      function sincronizarSegmentosDesdeCampos() {
+        var raw = qs('#segmentos-json') ? qs('#segmentos-json').value : '';
+        var array = [];
+
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) array = parsed;
+          } catch (err) {
+            array = [];
+          }
+        }
+
+        array = array.map(function (segmento) {
+          if (!segmento || typeof segmento !== 'object') return null;
+          var rol = String(segmento.rol || '').trim();
+          var texto = String(segmento.texto || '').trim();
+          if (ROLES_ORDEN.indexOf(rol) === -1 || !texto) return null;
+          return { rol: rol, texto: texto };
+        }).filter(Boolean);
+
+        if (!array.length) {
+          ROLES_ORDEN.forEach(function (rol) {
+            var el = qs('#' + rol);
+            var texto = el ? el.value.trim() : '';
+            if (texto) array.push({ rol: rol, texto: texto });
+          });
+        }
+
+        state.segmentos = array;
+        sincronizarCamposSegmentos();
+      }
+
+      function sincronizarCamposSegmentos() {
+        var json = qs('#segmentos-json');
+        if (json) json.value = JSON.stringify(state.segmentos);
+
+        ROLES_ORDEN.forEach(function (rol) {
+          var primero = segmentosDeRol(rol)[0];
+          var el = qs('#' + rol);
+          if (el) el.value = primero ? primero.texto : '';
+        });
+      }
+
+      function segmentosValidos() {
+        var texto = obtenerEnunciadoLimpio();
+        var resultado = [];
+
+        state.segmentos.forEach(function (segmento, indice) {
+          var inicio = texto.indexOf(segmento.texto);
+          if (inicio === -1) return;
+          resultado.push({
+            rol: segmento.rol,
+            start: inicio,
+            end: inicio + segmento.texto.length,
+            texto: segmento.texto,
+            indice: indice
+          });
+        });
+
+        return resultado;
+      }
+
+      function sincronizarSegmentosConEnunciado() {
+        var texto = obtenerEnunciadoLimpio();
+        var eliminados = [];
+        var conservados = [];
+        var rolesAntes = {};
+
+        state.segmentos.forEach(function (segmento) {
+          rolesAntes[segmento.rol] = true;
+          if (texto.indexOf(segmento.texto) !== -1) {
+            conservados.push(segmento);
+          } else {
+            eliminados.push(ROLES[segmento.rol].etiqueta + ': «' + segmento.texto + '»');
+          }
+        });
+
+        state.segmentos = conservados;
+
+        ROLES_CON_AYUDA.forEach(function (rol) {
+          if (!rolesAntes[rol] || segmentosDeRol(rol).length) return;
+          var ayuda = qs('#ayuda-' + rol);
+          if (ayuda) ayuda.value = '';
+          var error = qs('#error-ayuda-' + rol);
+          if (error) error.textContent = '';
+        });
+
+        if (eliminados.length) {
+          toast('Se quitaron segmentos que ya no aparecen en el enunciado: ' + eliminados.join(' · '), true);
+        }
+
+        sincronizarCamposSegmentos();
+      }
+
+      function cambiarModoSegmentos(modo) {
+        if (modo !== 'palabras' && modo !== 'fino') return;
+        state.modoSegmentos = modo;
+        state.seleccionSegmento = null;
+
+        try {
+          var sel = window.getSelection();
+          if (sel) sel.removeAllRanges();
+        } catch (err) {}
+
+        actualizarEditorSegmentos();
+      }
+
+      function actualizarEditorSegmentos() {
+        var clue = qs('#segmento-clue');
+        if (!clue) return;
+
+        var texto = obtenerEnunciadoLimpio();
+        limpiarNodo(clue);
+        clue.classList.toggle('modo-fino', state.modoSegmentos === 'fino');
+
+        qsa('.segment-mode').forEach(function (boton) {
+          boton.setAttribute('aria-pressed', boton.dataset.modo === state.modoSegmentos ? 'true' : 'false');
+        });
+
+        qs('#segmento-ayuda-modo').textContent = state.modoSegmentos === 'fino'
+          ? 'Selecciona con el ratón o el dedo el fragmento exacto y elige su rol.'
+          : 'Haz clic en una palabra; un segundo clic en otra marca un rango de palabras.';
+
+        if (!texto) {
+          state.seleccionSegmento = null;
+          var vacio = crear('p', 'preview-placeholder', 'Escribe el enunciado para poder marcar segmentos.');
+          clue.appendChild(vacio);
+        } else {
+          if (state.seleccionSegmento) {
+            var sel = state.seleccionSegmento;
+            if (sel.start < 0 || sel.end > texto.length || sel.start >= sel.end) {
+              state.seleccionSegmento = null;
+            }
+          }
+
+          renderClueSegmentos(clue, texto);
+        }
+
+        var panel = qs('#segmento-panel');
+        if (state.seleccionSegmento) {
+          panel.hidden = false;
+          qs('#segmento-texto').textContent = state.seleccionSegmento.texto;
+        } else {
+          panel.hidden = true;
+          qs('#segmento-texto').textContent = '';
+        }
+
+        renderListaSegmentos();
+        actualizarAyudasSegmentos();
+      }
+
+      function renderClueSegmentos(container, texto) {
+        var marcas = new Array(texto.length);
+        var rangos = segmentosValidos();
+
+        rangos.forEach(function (rango) {
+          for (var i = rango.start; i < rango.end; i++) {
+            marcas[i] = rango.rol;
+          }
+        });
+
+        if (state.seleccionSegmento) {
+          for (var j = state.seleccionSegmento.start; j < state.seleccionSegmento.end; j++) {
+            marcas[j] = 'seleccion';
+          }
+        }
+
+        var inicio = 0;
+        var actual = marcas[0] || null;
+
+        for (var k = 1; k <= texto.length; k++) {
+          var siguiente = k < texto.length ? (marcas[k] || null) : null;
+
+          if (k === texto.length || siguiente !== actual) {
+            var span = document.createElement('span');
+            if (actual === 'seleccion') span.className = 'seg-selected';
+            else if (actual) span.className = ROLES[actual] ? ROLES[actual].clase : '';
+            span.textContent = texto.slice(inicio, k);
+            container.appendChild(span);
+            inicio = k;
+            actual = siguiente;
+          }
+        }
+      }
+
+      function renderListaSegmentos() {
+        var lista = qs('#segmentos-lista');
+        if (!lista) return;
+        limpiarNodo(lista);
+
+        if (!state.segmentos.length) {
+          lista.appendChild(crear('p', 'segment-empty', 'Aún no has marcado segmentos. Es opcional.'));
+          return;
+        }
+
+        state.segmentos.forEach(function (segmento, indice) {
+          var item = crear('div', 'segment-item');
+          item.appendChild(crear('span', 'segment-role-label ' + ROLES[segmento.rol].clase, ROLES[segmento.rol].etiqueta));
+          item.appendChild(crear('span', 'segment-text', segmento.texto));
+
+          var quitar = crear('button', 'segment-remove', 'Quitar');
+          quitar.type = 'button';
+          quitar.setAttribute('data-quitar-index', String(indice));
+          item.appendChild(quitar);
+          lista.appendChild(item);
+        });
+      }
+
+      function actualizarAyudasSegmentos() {
+        var campos = qs('#ayudas-segmentos-campos');
+        var vacio = qs('#ayudas-segmentos-vacio');
+        if (!campos || !vacio) return;
+
+        var hay = false;
+        ROLES_CON_AYUDA.forEach(function (rol) {
+          var wrapper = qs('[data-help-rol="' + rol + '"]');
+          var tiene = segmentosDeRol(rol).length > 0;
+          if (tiene) hay = true;
+          if (wrapper) wrapper.hidden = !tiene;
+
+          if (!tiene) {
+            var input = qs('#ayuda-' + rol);
+            if (input) input.value = '';
+            var error = qs('#error-ayuda-' + rol);
+            if (error) error.textContent = '';
+          }
+        });
+
+        campos.hidden = !hay;
+        vacio.hidden = hay;
+      }
+
+      function seleccionarPalabraSegmento(event) {
+        var clue = qs('#segmento-clue');
+        var texto = obtenerEnunciadoLimpio();
+        if (!texto) return;
+
+        var offset = offsetDesdePunto(clue, event.clientX, event.clientY);
+        if (offset < 0) return;
+
+        var palabras = palabrasEnTexto(texto);
+        if (!palabras.length) return;
+
+        var indice = -1;
+        for (var i = 0; i < palabras.length; i++) {
+          if (offset >= palabras[i].start && offset <= palabras[i].end) {
+            indice = i;
+            break;
+          }
+        }
+
+        if (indice === -1) {
+          var mejor = 0;
+          var mejorDistancia = Infinity;
+          for (var j = 0; j < palabras.length; j++) {
+            var distancia = offset < palabras[j].start
+              ? palabras[j].start - offset
+              : (offset > palabras[j].end ? offset - palabras[j].end : 0);
+            if (distancia < mejorDistancia) {
+              mejorDistancia = distancia;
+              mejor = j;
+            }
+          }
+          indice = mejor;
+        }
+
+        var seleccion = state.seleccionSegmento;
+        if (seleccion && seleccion.palabraInicio !== null && seleccion.palabraInicio !== undefined) {
+          if (seleccion.palabraInicio === seleccion.palabraFin && seleccion.palabraInicio !== indice) {
+            var a = Math.min(seleccion.palabraInicio, indice);
+            var b = Math.max(seleccion.palabraInicio, indice);
+            state.seleccionSegmento = {
+              start: palabras[a].start,
+              end: palabras[b].end,
+              texto: texto.slice(palabras[a].start, palabras[b].end),
+              palabraInicio: seleccion.palabraInicio,
+              palabraFin: indice
+            };
+            actualizarEditorSegmentos();
+            return;
+          }
+        }
+
+        state.seleccionSegmento = {
+          start: palabras[indice].start,
+          end: palabras[indice].end,
+          texto: palabras[indice].texto,
+          palabraInicio: indice,
+          palabraFin: indice
+        };
+        actualizarEditorSegmentos();
+      }
+
+      function offsetDesdePunto(container, x, y) {
+        var range = null;
+
+        try {
+          if (document.caretRangeFromPoint) {
+            range = document.caretRangeFromPoint(x, y);
+          } else if (document.caretPositionFromPoint) {
+            var posicion = document.caretPositionFromPoint(x, y);
+            if (posicion) {
+              range = document.createRange();
+              range.setStart(posicion.offsetNode, posicion.offset);
+              range.collapse(true);
+            }
+          }
+        } catch (err) {
+          range = null;
+        }
+
+        if (!range) return -1;
+        if (!container.contains(range.startContainer)) return -1;
+
+        try {
+          var pre = document.createRange();
+          pre.selectNodeContents(container);
+          pre.setEnd(range.startContainer, range.startOffset);
+          return pre.toString().length;
+        } catch (err) {
+          return -1;
+        }
+      }
+
+      function palabrasEnTexto(texto) {
+        var palabras = [];
+        var re = /[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+(?:['’\-][A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+)*/g;
+        var match;
+
+        while ((match = re.exec(texto)) !== null) {
+          palabras.push({
+            start: match.index,
+            end: match.index + match[0].length,
+            texto: match[0]
+          });
+          if (match[0].length === 0) re.lastIndex++;
+        }
+
+        return palabras;
+      }
+
+      function capturarSeleccionFina() {
+        if (state.modoSegmentos !== 'fino') return;
+
+        var clue = qs('#segmento-clue');
+        var seleccion = window.getSelection();
+        if (!clue || !seleccion || !seleccion.rangeCount || seleccion.isCollapsed) return;
+
+        var range = seleccion.getRangeAt(0);
+        if (!clue.contains(range.startContainer) || !clue.contains(range.endContainer)) return;
+
+        var pre = document.createRange();
+        pre.selectNodeContents(clue);
+        pre.setEnd(range.startContainer, range.startOffset);
+
+        var start = pre.toString().length;
+        var textoSeleccionado = range.toString();
+        var end = start + textoSeleccionado.length;
+
+        var izquierda = (textoSeleccionado.match(/^\s*/) || [''])[0].length;
+        var derecha = (textoSeleccionado.match(/\s*$/) || [''])[0].length;
+        start += izquierda;
+        end -= derecha;
+        textoSeleccionado = textoSeleccionado.slice(izquierda, textoSeleccionado.length - derecha);
+
+        if (!textoSeleccionado || start >= end) return;
+
+        state.seleccionSegmento = {
+          start: start,
+          end: end,
+          texto: textoSeleccionado,
+          palabraInicio: null,
+          palabraFin: null
+        };
+
+        try {
+          seleccion.removeAllRanges();
+        } catch (err) {}
+
+        actualizarEditorSegmentos();
+      }
+
+      function asignarSegmento(rol) {
+        if (!ROLES[rol] || !state.seleccionSegmento) return;
+
+        var texto = obtenerEnunciadoLimpio();
+        var seleccion = state.seleccionSegmento;
+        var fragmento = texto.slice(seleccion.start, seleccion.end);
+
+        if (!fragmento || fragmento !== seleccion.texto) {
+          state.seleccionSegmento = null;
+          actualizarEditorSegmentos();
+          toast('La selección ya no coincide con el enunciado. Vuelve a marcarla.', true);
+          return;
+        }
+
+        var rangos = segmentosValidos();
+        for (var i = 0; i < rangos.length; i++) {
+          if (seleccion.start < rangos[i].end && seleccion.end > rangos[i].start) {
+            toast('Ese fragmento se solapa con «' + rangos[i].texto + '» (' + ROLES[rangos[i].rol].etiqueta + ').', true);
+            return;
+          }
+        }
+
+        var repetido = state.segmentos.some(function (segmento) {
+          return segmento.rol === rol && segmento.texto === fragmento;
+        });
+        if (repetido) {
+          toast('Ese fragmento ya está marcado con el mismo rol.', true);
+          return;
+        }
+
+        state.segmentos.push({ rol: rol, texto: fragmento });
+        state.seleccionSegmento = null;
+        qs('#segmentos-error').hidden = true;
+        sincronizarCamposSegmentos();
+        actualizarEditorSegmentos();
+        actualizarPreview();
+        programarGuardado();
+      }
+
+      function quitarSegmento(indice) {
+        if (!Number.isFinite(indice) || indice < 0 || indice >= state.segmentos.length) return;
+
+        var segmento = state.segmentos[indice];
+        state.segmentos.splice(indice, 1);
+
+        if (ROLES_CON_AYUDA.indexOf(segmento.rol) !== -1 && !segmentosDeRol(segmento.rol).length) {
+          var ayuda = qs('#ayuda-' + segmento.rol);
+          if (ayuda) ayuda.value = '';
+          var error = qs('#error-ayuda-' + segmento.rol);
+          if (error) error.textContent = '';
+        }
+
+        qs('#segmentos-error').hidden = true;
+        sincronizarCamposSegmentos();
+        actualizarEditorSegmentos();
+        actualizarPreview();
+        programarGuardado();
+      }
+
+      function leerFormulario() {
+        var respuesta = qs('#respuesta') ? qs('#respuesta').value : '';
+        var enunciadoRaw = qs('#enunciado') ? qs('#enunciado').value : '';
+
+        return {
+          autor: qs('#autor') ? qs('#autor').value.trim() : '',
+          mostrarAutor: qs('#mostrar-autor') ? qs('#mostrar-autor').checked : true,
+          enunciado: quitarEnumeracionJS(enunciadoRaw, respuesta),
+          respuesta: respuesta,
+          confirmacion: qs('#confirmacion') ? qs('#confirmacion').value : '',
+          tipos: tiposSeleccionados(),
+          definicion: qs('#definicion') ? qs('#definicion').value.trim() : '',
+          indicador: qs('#indicador') ? qs('#indicador').value.trim() : '',
+          relleno: qs('#relleno') ? qs('#relleno').value.trim() : '',
+          conector: qs('#conector') ? qs('#conector').value.trim() : '',
+          segmentos: state.segmentos.map(function (segmento) {
+            return { rol: segmento.rol, texto: segmento.texto };
+          }),
+          ayuda: qs('#ayuda') ? qs('#ayuda').value.trim() : '',
+          ayudaDefinicion: qs('#ayuda-definicion') ? qs('#ayuda-definicion').value.trim() : '',
+          ayudaIndicador: qs('#ayuda-indicador') ? qs('#ayuda-indicador').value.trim() : '',
+          ayudaRelleno: qs('#ayuda-relleno') ? qs('#ayuda-relleno').value.trim() : '',
+          explicacion: qs('#explicacion') ? qs('#explicacion').value.trim() : ''
+        };
+      }
+
+      function configurarEventosFormulario() {
+        qsa('#col-form input, #col-form textarea').forEach(function (field) {
+          field.addEventListener('input', function () {
+            var error = qs('#error-' + field.id);
+            if (error) error.textContent = '';
+            field.removeAttribute('aria-invalid');
+            qs('#crear-error').hidden = true;
+            qs('#segmentos-error').hidden = true;
+
+            if (field.id === 'enunciado' || field.id === 'respuesta') {
+              state.seleccionSegmento = null;
+              sincronizarSegmentosConEnunciado();
+              actualizarEditorSegmentos();
+            }
+
+            actualizarPreview();
+            programarGuardado();
+          });
+          field.addEventListener('change', function () {
+            actualizarPreview();
+            programarGuardado();
+          });
+        });
+
+        var form = qs('#form-crear');
+        form.addEventListener('submit', publicar);
+
+        var discard = qs('#btn-descartar');
+        discard.addEventListener('click', descartarBorrador);
+
+        var previewCheck = qs('#preview-comprobar');
+        previewCheck.addEventListener('click', comprobarPreview);
+
+        var previewHints = qs('#preview-pistas');
+        previewHints.addEventListener('click', function () {
+          state.previewPistasAbiertas = !state.previewPistasAbiertas;
+          previewHints.setAttribute('aria-expanded', state.previewPistasAbiertas ? 'true' : 'false');
+          if (state.previewPistasAbiertas) renderPreviewPistas();
+          else qs('#preview-pistas-panel').hidden = true;
+        });
+      }
+
+      function actualizarPreview() {
+        var data = leerFormulario();
+        var autor = qs('#preview-autor');
+        var enunciado = qs('#preview-enunciado');
+        var enumeracion = qs('#preview-enumeracion');
+        var tipos = qs('#preview-tipos');
+        var letras = qs('#preview-letras');
+        var resultado = qs('#preview-resultado');
+        var panel = qs('#preview-pistas-panel');
+
+        var nombre = data.autor;
+        if (!nombre) autor.textContent = 'Pista creada por…';
+        else if (data.mostrarAutor) autor.textContent = 'Pista creada por ' + nombre;
+        else autor.textContent = 'Pista anónima';
+
+        enunciado.textContent = data.enunciado || 'Escribe el enunciado de tu pista…';
+
+        var norm = normalizarRespuestaJS(data.respuesta);
+        var valida = /^[A-ZÑ]+$/.test(norm) && norm.length >= 2 && norm.length <= 20;
+        var cantidad = valida ? norm.length : 0;
+
+        enumeracion.textContent = cantidad ? '(' + cantidad + ')' : '';
+
+        limpiarNodo(tipos);
+        data.tipos.forEach(function (tipo) {
+          tipos.appendChild(crearPill(tipo));
+        });
+
+        if (cantidad !== state.previewLetras) {
+          state.previewLetras = cantidad;
+          limpiarNodo(letras);
+          if (cantidad) {
+            crearCasillas(letras, cantidad, {
+              onEnter: comprobarPreview,
+              onChange: function () {
+                resultado.textContent = '';
+                resultado.className = 'play-message';
+              }
+            });
+          } else {
+            letras.appendChild(crear('p', 'preview-placeholder', 'Las casillas aparecerán al escribir la respuesta.'));
+          }
+        }
+
+        resultado.textContent = '';
+        resultado.className = 'play-message';
+
+        if (state.previewPistasAbiertas) renderPreviewPistas();
+        else if (panel) panel.hidden = true;
+      }
+
+      function comprobarPreview() {
+        var inputs = qsa('#preview-letras .letter');
+        var resultado = qs('#preview-resultado');
+        var data = leerFormulario();
+        if (!inputs.length) {
+          resultado.textContent = 'Escribe una respuesta válida para probar la vista previa.';
+          resultado.className = 'play-message is-error';
+          return;
+        }
+
+        var intento = inputs.map(function (i) { return normalizarLetra(i.value); }).join('');
+        if (intento.length !== inputs.length) {
+          resultado.textContent = 'Completa todas las letras en la vista previa.';
+          resultado.className = 'play-message is-error';
+          return;
+        }
+
+        var correcto = intento === normalizarRespuestaJS(data.respuesta);
+        inputs.forEach(function (input) {
+          input.classList.remove('is-correct', 'is-wrong');
+          input.classList.add(correcto ? 'is-correct' : 'is-wrong');
+        });
+
+        resultado.textContent = correcto ? '¡Correcto!' : 'Todavía no. Así se verá el intento.';
+        resultado.className = 'play-message ' + (correcto ? 'is-success' : 'is-error');
+      }
+
+      function renderPreviewPistas() {
+        var panel = qs('#preview-pistas-panel');
+        var data = leerFormulario();
+        limpiarNodo(panel);
+
+        var labels = [];
+        if (data.indicador) labels.push('Indicador');
+        if (data.relleno) labels.push('Relleno');
+        if (data.definicion) labels.push('Definición');
+        if (data.ayuda) labels.push('Pista extra');
+        labels.push('Letra');
+
+        panel.appendChild(crear('p', 'help-text', 'En el juego, cada pista se elige y se revela por separado. Estas estarán disponibles:'));
+        var row = crear('div', 'types');
+        labels.forEach(function (etiqueta) {
+          row.appendChild(crearPill(etiqueta));
+        });
+        panel.appendChild(row);
+        panel.appendChild(crear('p', 'help-text', 'La pista de letra revela una letra cada vez.'));
+        panel.hidden = false;
+      }
+
+      function hayContenidoBorrador(data) {
+        return !!(
+          data.enunciado || data.respuesta || data.confirmacion || data.definicion ||
+          data.indicador || data.relleno || data.conector || data.ayuda || data.ayudaDefinicion ||
+          data.ayudaIndicador || data.ayudaRelleno || data.explicacion ||
+          (data.segmentos && data.segmentos.length) ||
+          (data.tipos && data.tipos.length)
+        );
+      }
+
+      function programarGuardado() {
+        if (state.draftTimer) clearTimeout(state.draftTimer);
+        state.draftTimer = setTimeout(guardarBorrador, 450);
+      }
+
+      function guardarBorrador() {
+        var data = leerFormulario();
+        var status = qs('#draft-status');
+        if (!hayContenidoBorrador(data)) {
+          storageRemove(STORAGE.borrador);
+          status.textContent = '';
+          return;
+        }
+
+        data.guardado = Date.now();
+        var ok = guardarJSON(STORAGE.borrador, data);
+        if (ok) status.textContent = 'Borrador guardado en este navegador';
+        else status.textContent = 'No se pudo guardar el borrador';
+      }
+
+      function cargarBorrador() {
+        var draft = leerJSON(STORAGE.borrador, null);
+        var autorGuardado = storageGet(STORAGE.autor) || '';
+        var autor = qs('#autor');
+        var status = qs('#draft-status');
+
+        if (!draft) {
+          if (autor && !autor.value) autor.value = autorGuardado;
+          return;
+        }
+
+        if (draft.enunciado) qs('#enunciado').value = draft.enunciado;
+        if (draft.respuesta) qs('#respuesta').value = draft.respuesta;
+        if (draft.confirmacion) qs('#confirmacion').value = draft.confirmacion;
+        if (draft.ayuda) qs('#ayuda').value = draft.ayuda;
+        if (draft.explicacion) qs('#explicacion').value = draft.explicacion;
+        if (draft.definicion) qs('#definicion').value = draft.definicion;
+        if (draft.indicador) qs('#indicador').value = draft.indicador;
+        if (draft.relleno) qs('#relleno').value = draft.relleno;
+        if (draft.conector) qs('#conector').value = draft.conector;
+        if (Array.isArray(draft.segmentos)) qs('#segmentos-json').value = JSON.stringify(draft.segmentos);
+        if (draft.ayudaDefinicion) qs('#ayuda-definicion').value = draft.ayudaDefinicion;
+        if (draft.ayudaIndicador) qs('#ayuda-indicador').value = draft.ayudaIndicador;
+        if (draft.ayudaRelleno) qs('#ayuda-relleno').value = draft.ayudaRelleno;
+
+        autor.value = draft.autor || autorGuardado;
+        qs('#mostrar-autor').checked = draft.mostrarAutor !== false;
+
+        marcarTipos(draft.tipos || []);
+
+        if (draft.ayudaDefinicion || draft.ayudaIndicador || draft.ayudaRelleno) {
+          qs('#ayudas-segmentos').open = true;
+        }
+
+        status.textContent = 'Borrador restaurado';
+      }
+
+      function descartarBorrador() {
+        if (!window.confirm('¿Descartar el borrador? Se borrarán los datos que no hayas publicado.')) return;
+
+        if (state.draftTimer) {
+          clearTimeout(state.draftTimer);
+          state.draftTimer = null;
+        }
+
+        ['#enunciado', '#respuesta', '#confirmacion', '#ayuda', '#explicacion', '#definicion', '#indicador', '#relleno', '#conector', '#segmentos-json', '#ayuda-definicion', '#ayuda-indicador', '#ayuda-relleno'].forEach(function (sel) {
+          var field = qs(sel);
+          if (field) field.value = '';
+        });
+
+        marcarTipos([]);
+        state.segmentos = [];
+        state.seleccionSegmento = null;
+        state.modoSegmentos = 'palabras';
+        sincronizarCamposSegmentos();
+        qs('#ayudas-segmentos').open = false;
+        qs('#crear-error').hidden = true;
+        qs('#draft-status').textContent = '';
+        limpiarErrores();
+        storageRemove(STORAGE.borrador);
+        state.previewLetras = -1;
+        actualizarEditorSegmentos();
+        actualizarPreview();
+        qs('#enunciado').focus();
+      }
+
+      function limpiarErrores() {
+        qsa('.field-error').forEach(function (el) { el.textContent = ''; });
+        qsa('#col-form [aria-invalid="true"]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+        qs('#crear-error').hidden = true;
+        qs('#segmentos-error').hidden = true;
+      }
+
+      function mostrarErrores(errors) {
+        limpiarErrores();
+        var primero = null;
+
+        var grid = qs('#crear-grid');
+        if (grid) {
+          grid.dataset.tab = 'form';
+          qs('#tab-form').setAttribute('aria-selected', 'true');
+          qs('#tab-preview').setAttribute('aria-selected', 'false');
+        }
+
+        var ayudas = ['ayudaDefinicion', 'ayudaIndicador', 'ayudaRelleno'];
+        if (ayudas.some(function (key) { return !!errors[key]; })) {
+          qs('#ayudas-segmentos').open = true;
+        }
+
+        if (errors.segmentos) {
+          var segmentosError = qs('#segmentos-error');
+          segmentosError.hidden = false;
+          segmentosError.textContent = errors.segmentos;
+        }
+
+        Object.keys(errors).forEach(function (key) {
+          var map = ERROR_MAP[key];
+          if (!map) return;
+          var input = qs(map.input);
+          var error = qs(map.error);
+          if (error) error.textContent = errors[key];
+          if (input) {
+            input.setAttribute('aria-invalid', 'true');
+            if (!primero) primero = input;
+          }
+        });
+
+        if (errors.segmentos && !primero) {
+          primero = qs('#segmento-clue');
+        }
+
+        if (primero) {
+          primero.focus();
+          try { primero.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { primero.scrollIntoView(); }
+        }
+      }
+
+      function validarFormulario(data) {
+        var errors = {};
+
+        if (!data.autor || data.autor.length < 2) errors.autor = 'Escribe tu nombre (al menos 2 caracteres).';
+        else if (data.autor.length > 30) errors.autor = 'El nombre no puede superar los 30 caracteres.';
+
+        if (!data.enunciado || data.enunciado.length < 10) errors.enunciado = 'El enunciado debe tener al menos 10 caracteres.';
+        else if (data.enunciado.length > 200) errors.enunciado = 'El enunciado no puede superar los 200 caracteres.';
+
+        var norm = normalizarRespuestaJS(data.respuesta);
+        if (!/^[A-ZÑ]+$/.test(norm) || norm.length < 2 || norm.length > 20) {
+          errors.respuesta = 'La respuesta debe tener entre 2 y 20 letras (A-Z, Ñ).';
+        }
+
+        var confirmacion = normalizarRespuestaJS(data.confirmacion);
+        if (!data.confirmacion) errors.confirmacion = 'Repite la respuesta para confirmarla.';
+        else if (confirmacion !== norm) errors.confirmacion = 'La respuesta y su repetición no coinciden.';
+
+        var segmentosInvalidos = [];
+        var rolesConSegmentos = {};
+        (data.segmentos || []).forEach(function (segmento) {
+          rolesConSegmentos[segmento.rol] = true;
+          if (!contieneFragmentoJS(data.enunciado, segmento.texto)) {
+            segmentosInvalidos.push(ROLES[segmento.rol].etiqueta + ': «' + segmento.texto + '»');
+          }
+        });
+        if (segmentosInvalidos.length) {
+          errors.segmentos = 'Estos segmentos ya no coinciden con el enunciado: ' + segmentosInvalidos.join(' · ') + '. Vuelve a marcarlos o quítalos.';
+        }
+
+        if (data.ayuda && (data.ayuda.length < 10 || data.ayuda.length > 200)) {
+          errors.ayuda = 'La pista extra debe tener entre 10 y 200 caracteres.';
+        }
+
+        if (data.ayudaDefinicion) {
+          if (!rolesConSegmentos.definicion) errors.ayudaDefinicion = 'Marca primero una definición.';
+          else if (data.ayudaDefinicion.length < 20 || data.ayudaDefinicion.length > 200) errors.ayudaDefinicion = 'La ayuda debe tener entre 20 y 200 caracteres.';
+        }
+        if (data.ayudaIndicador) {
+          if (!rolesConSegmentos.indicador) errors.ayudaIndicador = 'Marca primero un indicador.';
+          else if (data.ayudaIndicador.length < 20 || data.ayudaIndicador.length > 200) errors.ayudaIndicador = 'La ayuda debe tener entre 20 y 200 caracteres.';
+        }
+        if (data.ayudaRelleno) {
+          if (!rolesConSegmentos.relleno) errors.ayudaRelleno = 'Marca primero un relleno.';
+          else if (data.ayudaRelleno.length < 20 || data.ayudaRelleno.length > 200) errors.ayudaRelleno = 'La ayuda debe tener entre 20 y 200 caracteres.';
+        }
+
+        if (data.explicacion && (data.explicacion.length < 20 || data.explicacion.length > 500)) {
+          errors.explicacion = 'La explicación debe tener entre 20 y 500 caracteres.';
+        }
+
+        return errors;
+      }
+
+      function publicar(event) {
+        event.preventDefault();
+        if (state.publishing) return;
+
+        var data = leerFormulario();
+        var errors = validarFormulario(data);
+        if (Object.keys(errors).length) {
+          mostrarErrores(errors);
+          return;
+        }
+
+        limpiarErrores();
+        state.publishing = true;
+        var boton = qs('#btn-publicar');
+        setBusy(boton, true, 'Publicando…');
+
+        data.uid = state.uid;
+        api('crearCriptico', [data]).then(function (res) {
+          if (state.draftTimer) {
+            clearTimeout(state.draftTimer);
+            state.draftTimer = null;
+          }
+          storageRemove(STORAGE.borrador);
+          storageSet(STORAGE.autor, data.autor);
+          mostrarExito({
+            id: res.id,
+            url: res.url,
+            enunciado: data.enunciado,
+            autor: data.autor,
+            mostrarAutor: data.mostrarAutor
+          });
+          state.publishing = false;
+          setBusy(boton, false);
+        }).catch(function (err) {
+          state.publishing = false;
+          setBusy(boton, false);
+          var global = qs('#crear-error');
+          global.hidden = false;
+          global.textContent = mensajeError(err);
+          toast(mensajeError(err), true);
+        });
+      }
+
+      function mostrarExito(data) {
+        mostrarFormulario(false);
+        var id = data.id || '';
+        var url = id ? urlJugar(id) : '';
+        if ((!url || url === '#') && data.url) url = data.url;
+        if (url === '#') url = '';
+
+        qs('#exito-enunciado').textContent = data.enunciado || 'Tu críptico ya está publicado.';
+        qs('#exito-autor').textContent = data.mostrarAutor === false ? 'Pista anónima' : 'Pista creada por ' + (data.autor || '');
+        qs('#exito-anonimo').hidden = data.mostrarAutor !== false && data.autor !== 'Anónimo';
+
+        var input = qs('#share-link');
+        input.value = url || '';
+
+        var copiar = qs('#btn-copiar');
+        copiar.setAttribute('data-copy-input', 'share-link');
+        copiar.disabled = !url;
+
+        var error = qs('#exito-error');
+        error.hidden = !!url;
+
+        if (!url) {
+          error.hidden = false;
+          error.textContent = 'No se pudo generar el enlace público. Revisa la URL de la app y vuelve a intentarlo.';
+        }
+
+        var jugar = qs('#btn-jugar-ahora');
+        jugar.href = url || '#';
+
+        var wa = qs('#btn-whatsapp');
+        var quien = data.mostrarAutor === false || !data.autor || data.autor === 'Anónimo' ? '' : ' de ' + data.autor;
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent('Te reto con este críptico' + quien + ': ' + (url || ''));
+
+        scrollTop();
+      }
+
+      function initCreado() {
+        mostrarVista('crear');
+        mostrarFormulario(false);
+        qs('#crear-page-head').hidden = true;
+
+        if (!BOOT.id) {
+          mostrarVista('no-encontrado');
+          return;
+        }
+
+        qs('#btn-copiar').disabled = true;
+        qs('#share-link').value = '';
+
+        api('obtenerCriptico', [BOOT.id]).then(function (res) {
+          var c = res.criptico;
+          var url = urlJugar(c.id);
+          if ((!url || url === '#') && c.url) url = c.url;
+          if (url === '#') url = '';
+          mostrarExito({
+            id: c.id,
+            url: url,
+            enunciado: c.enunciado,
+            autor: c.autor,
+            mostrarAutor: c.autor !== 'Anónimo'
+          });
+        }).catch(function (err) {
+          var error = qs('#exito-error');
+          error.hidden = false;
+          error.textContent = mensajeError(err);
+          qs('#share-link').value = '';
+          qs('#btn-whatsapp').href = '#';
+          qs('#btn-jugar-ahora').href = '#';
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Casillas y juego                                             */
+      /* ------------------------------------------------------------ */
+
+      function crearCasillas(container, cantidad, opciones) {
+        limpiarNodo(container);
+        var inputs = [];
+
+        for (var i = 0; i < cantidad; i++) {
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'letter';
+          input.maxLength = 1;
+          input.autocomplete = 'off';
+          input.setAttribute('autocapitalize', 'characters');
+          input.setAttribute('autocorrect', 'off');
+          input.spellcheck = false;
+          input.inputMode = 'text';
+          input.setAttribute('aria-label', 'Letra ' + (i + 1) + ' de ' + cantidad);
+          input.dataset.slotIndex = String(i);
+          container.appendChild(input);
+          inputs.push(input);
+        }
+
+        inputs.forEach(function (input, index) {
+          input.addEventListener('input', function () {
+            var letras = normalizarLetra(input.value);
+
+            if (letras.length > 1) {
+              distribuirLetras(inputs, index, letras);
+              return;
+            }
+
+            input.value = letras;
+            if (letras && index < inputs.length - 1) inputs[index + 1].focus();
+            if (opciones && opciones.onChange) opciones.onChange();
+          });
+
+          input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              if (opciones && opciones.onEnter) opciones.onEnter();
+              return;
+            }
+
+            if (event.key === 'Backspace' && !input.value && index > 0) {
+              event.preventDefault();
+              var anterior = inputs[index - 1];
+              if (anterior.disabled || anterior.readOnly) return;
+              anterior.value = '';
+              anterior.focus();
+              if (opciones && opciones.onChange) opciones.onChange();
+              return;
+            }
+
+            if (event.key === 'ArrowLeft' && index > 0) {
+              event.preventDefault();
+              inputs[index - 1].focus();
+            }
+
+            if (event.key === 'ArrowRight' && index < inputs.length - 1) {
+              event.preventDefault();
+              inputs[index + 1].focus();
+            }
+          });
+
+          input.addEventListener('paste', function (event) {
+            var texto = '';
+            try {
+              texto = (event.clipboardData || window.clipboardData).getData('text');
+            } catch (err) {}
+            if (!texto) return;
+            var letras = normalizarLetra(texto);
+            if (letras.length > 1) {
+              event.preventDefault();
+              distribuirLetras(inputs, index, letras);
+            }
+          });
+
+          input.addEventListener('focus', function () { input.select(); });
+          input.addEventListener('click', function () { input.select(); });
+        });
+
+        return inputs;
+      }
+
+      function distribuirLetras(inputs, inicio, letras) {
+        var pos = inicio;
+        for (var i = 0; i < letras.length && pos < inputs.length; i++, pos++) {
+          inputs[pos].value = letras.charAt(i);
+        }
+        var siguiente = Math.min(pos, inputs.length - 1);
+        if (siguiente >= 0) inputs[siguiente].focus();
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Modales y pistas                                             */
+      /* ------------------------------------------------------------ */
+
+      function configurarModales() {
+        var pistas = qs('#modal-pistas');
+        var pizarra = qs('#modal-pizarra');
+
+        if (pistas && !pistas.dataset.configurado) {
+          pistas.dataset.configurado = '1';
+          qs('#pistas-cerrar').addEventListener('click', cerrarModalPistas);
+          qs('#pistas-volver').addEventListener('click', volverMenuPistas);
+          pistas.addEventListener('click', function (event) {
+            if (event.target === pistas) cerrarModalPistas();
+          });
+        }
+
+        if (pizarra && !pizarra.dataset.configurado) {
+          pizarra.dataset.configurado = '1';
+          pizarra.addEventListener('click', function (event) {
+            if (event.target === pizarra) cerrarModalPizarra();
+          });
+          configurarPizarra();
+        }
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key !== 'Escape') return;
+          if (pistas && !pistas.hidden) cerrarModalPistas();
+          if (pizarra && !pizarra.hidden) cerrarModalPizarra();
+        });
+      }
+
+      function modalAbierto() {
+        var pistas = qs('#modal-pistas');
+        var pizarra = qs('#modal-pizarra');
+        return (pistas && !pistas.hidden) || (pizarra && !pizarra.hidden);
+      }
+
+      function abrirModal(modal, selectorFoco) {
+        if (!modal) return;
+
+        cerrarModales();
+        state.focoAnterior = document.activeElement;
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+
+        var foco = selectorFoco ? modal.querySelector(selectorFoco) : null;
+        if (!foco) foco = modal.querySelector('.hint-option, .pizarra-tile, button, input');
+        if (foco) {
+          setTimeout(function () {
+            try { foco.focus(); } catch (err) {}
+          }, 30);
+        }
+      }
+
+      function cerrarModal(modal) {
+        if (!modal) return;
+        modal.hidden = true;
+
+        if (!modalAbierto()) {
+          document.body.classList.remove('modal-open');
+          if (state.focoAnterior && typeof state.focoAnterior.focus === 'function') {
+            try { state.focoAnterior.focus(); } catch (err) {}
+          }
+          state.focoAnterior = null;
+        }
+      }
+
+      function cerrarModales() {
+        var pistas = qs('#modal-pistas');
+        var pizarra = qs('#modal-pizarra');
+        if (pistas) pistas.hidden = true;
+        if (pizarra) pizarra.hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+
+      function cerrarModalPistas() {
+        cerrarModal(qs('#modal-pistas'));
+      }
+
+      function abrirModalPistas() {
+        if (!state.criptico) return;
+        volverMenuPistas();
+        abrirModal(qs('#modal-pistas'), '.hint-option');
+      }
+
+      function actualizarContadorPistas() {
+        var entry = state.jugadas[state.criptico.id] || {};
+        qs('#pistas-contador').textContent = 'Llevas ' + (entry.pistasUsadas || 0);
+      }
+
+      function volverMenuPistas() {
+        qs('#pistas-menu').hidden = false;
+        qs('#pistas-detalle').hidden = true;
+        renderPistasMenu();
+        actualizarContadorPistas();
+        if (!qs('#modal-pistas').hidden) {
+          setTimeout(function () {
+            var primero = qs('#pistas-opciones .hint-option');
+            if (primero) primero.focus();
+          }, 30);
+        }
+      }
+
+      function renderPistasMenu() {
+        var contenedor = qs('#pistas-opciones');
+        if (!contenedor || !state.criptico) return;
+
+        limpiarNodo(contenedor);
+
+        var c = state.criptico;
+        var entry = state.jugadas[c.id] || {};
+        var vistas = entry.pistasVistas || {};
+        var reveladas = entry.letrasReveladas || {};
+        var opciones = (c.pistas || []).slice();
+        opciones.push({ tipo: 'letra', etiqueta: 'Letra' });
+
+        opciones.forEach(function (opcion) {
+          var boton = crear('button', 'hint-option');
+          boton.type = 'button';
+          boton.dataset.pista = opcion.tipo;
+
+          boton.appendChild(crear('span', 'hint-option-label', opcion.etiqueta));
+
+          var badge = crear('span', 'hint-option-badge');
+          if (opcion.tipo === 'letra') {
+            var usadas = Object.keys(reveladas).length;
+            if (c.letras && usadas >= c.letras) {
+              badge.textContent = 'Completa';
+              boton.disabled = true;
+              boton.classList.add('is-used');
+            } else {
+              badge.textContent = '+1';
+            }
+          } else if (vistas[opcion.tipo]) {
+            badge.textContent = 'Vista';
+            boton.classList.add('is-used');
+          } else {
+            badge.textContent = '+1';
+          }
+
+          boton.appendChild(badge);
+          boton.addEventListener('click', function () {
+            if (opcion.tipo === 'letra') revelarLetraPista();
+            else mostrarPista(opcion.tipo);
+          });
+
+          contenedor.appendChild(boton);
+        });
+
+        actualizarContadorPistas();
+      }
+
+      function buscarPistaLocal(tipo) {
+        var pistas = (state.criptico && state.criptico.pistas) || [];
+        for (var i = 0; i < pistas.length; i++) {
+          if (pistas[i].tipo === tipo) return pistas[i];
+        }
+        return null;
+      }
+
+      function aplicarPista(tipo, res, contar) {
+        var id = state.criptico.id;
+        var entry = state.jugadas[id] || {};
+
+        if (!entry.pistasVistas) entry.pistasVistas = {};
+        if (!entry.pistasVistas[tipo]) {
+          entry.pistasVistas[tipo] = true;
+          if (contar !== false) entry.pistasUsadas = (entry.pistasUsadas || 0) + 1;
+        }
+
+        var fragmentos = Array.isArray(res.fragmentos)
+          ? res.fragmentos.filter(Boolean)
+          : (res.fragmento ? [res.fragmento] : []);
+
+        if (fragmentos.length && ['definicion', 'indicador', 'relleno'].indexOf(tipo) !== -1) {
+          if (!entry.fragmentosRevelados) entry.fragmentosRevelados = {};
+          entry.fragmentosRevelados[tipo] = fragmentos.slice();
+        }
+
+        state.jugadas[id] = entry;
+        guardarJugadas();
+        renderCluePistas(entry);
+
+        mostrarDetallePista(res.etiqueta || tipo, res.ayuda || '', fragmentos);
+        actualizarContadorPistas();
+      }
+
+      function mostrarPista(tipo) {
+        if (!state.criptico || state.cargandoPista) return;
+
+        var local = buscarPistaLocal(tipo);
+        if (local && typeof local.ayuda === 'string') {
+          aplicarPista(tipo, local, true);
+          return;
+        }
+
+        state.cargandoPista = true;
+        qsa('#pistas-opciones .hint-option').forEach(function (b) { b.disabled = true; });
+
+        api('obtenerPista', [state.criptico.id, tipo]).then(function (res) {
+          state.cargandoPista = false;
+          aplicarPista(tipo, res, true);
+        }).catch(function (err) {
+          state.cargandoPista = false;
+          toast(mensajeError(err), true);
+          renderPistasMenu();
+        });
+      }
+
+      function aplicarLetraPista(res, entry, id) {
+        var input = state.playInputs[res.posicion];
+        if (input) {
+          input.value = res.letra;
+          input.classList.add('is-hint');
+          input.readOnly = true;
+          input.disabled = true;
+        }
+
+        if (!entry.letrasReveladas) entry.letrasReveladas = {};
+        entry.letrasReveladas[res.posicion] = res.letra;
+        entry.pistasUsadas = (entry.pistasUsadas || 0) + 1;
+
+        state.jugadas[id] = entry;
+        guardarJugadas();
+
+        mostrarDetallePista('Letra', 'Se ha revelado la letra ' + (res.posicion + 1) + ': ' + res.letra + '.', '');
+        actualizarContadorPistas();
+      }
+
+      function revelarLetraPista() {
+        if (!state.criptico || state.cargandoPista) return;
+
+        var c = state.criptico;
+        var id = c.id;
+        var entry = state.jugadas[id] || {};
+        var reveladas = entry.letrasReveladas || {};
+        var indice = -1;
+
+        for (var i = 0; i < c.letras; i++) {
+          if (reveladas[i] === undefined) {
+            indice = i;
+            break;
+          }
+        }
+
+        if (indice < 0) {
+          mostrarDetallePista('Letra', 'Ya has revelado todas las letras.', '');
+          qs('#pistas-detalle').hidden = false;
+          qs('#pistas-menu').hidden = true;
+          return;
+        }
+
+        if (c.respuesta) {
+          var normalizada = normalizarRespuestaJS(c.respuesta);
+          aplicarLetraPista({ posicion: indice, letra: normalizada.charAt(indice) }, entry, id);
+          return;
+        }
+
+        state.cargandoPista = true;
+        qsa('#pistas-opciones .hint-option').forEach(function (b) { b.disabled = true; });
+
+        api('obtenerLetra', [id, indice]).then(function (res) {
+          state.cargandoPista = false;
+          aplicarLetraPista(res, entry, id);
+        }).catch(function (err) {
+          state.cargandoPista = false;
+          toast(mensajeError(err), true);
+          renderPistasMenu();
+        });
+      }
+
+      function mostrarDetallePista(etiqueta, texto, fragmento) {
+        qs('#pistas-menu').hidden = true;
+        qs('#pistas-detalle').hidden = false;
+        qs('#pistas-detalle-label').textContent = etiqueta;
+        qs('#pistas-detalle-texto').textContent = texto;
+
+        var listaFragmentos = Array.isArray(fragmento) ? fragmento : (fragmento ? [fragmento] : []);
+        var frag = qs('#pistas-detalle-fragmento');
+        frag.textContent = listaFragmentos.map(function (textoFragmento) {
+          return '«' + textoFragmento + '»';
+        }).join(' · ');
+        frag.hidden = listaFragmentos.length === 0;
+
+        setTimeout(function () {
+          var volver = qs('#pistas-volver');
+          if (volver) volver.focus();
+        }, 30);
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Pistas visibles sobre el enunciado                           */
+      /* ------------------------------------------------------------ */
+
+      function renderCluePistas(entry) {
+        if (!state.criptico) return;
+
+        var cont = qs('#jugar-enunciado');
+        var texto = state.criptico.enunciado || '';
+        var fragmentos = (entry && entry.fragmentosRevelados) || {};
+        var roles = ['definicion', 'indicador', 'relleno'];
+        var rangos = [];
+
+        roles.forEach(function (rol) {
+          var guardados = fragmentos[rol];
+          var lista = Array.isArray(guardados) ? guardados : (guardados ? [guardados] : []);
+
+          lista.forEach(function (fragmento) {
+            if (!fragmento) return;
+            var inicio = texto.indexOf(fragmento);
+            if (inicio === -1) return;
+            rangos.push({ rol: rol, start: inicio, end: inicio + fragmento.length });
+          });
+        });
+
+        limpiarNodo(cont);
+
+        if (!rangos.length) {
+          cont.textContent = texto;
+          renderLeyendaPistas([]);
+          return;
+        }
+
+        var marcas = new Array(texto.length);
+        rangos.forEach(function (rango) {
+          for (var i = rango.start; i < rango.end; i++) marcas[i] = rango.rol;
+        });
+
+        var inicio = 0;
+        var actual = marcas[0] || null;
+
+        for (var k = 1; k <= texto.length; k++) {
+          var siguiente = k < texto.length ? (marcas[k] || null) : null;
+
+          if (k === texto.length || siguiente !== actual) {
+            var span = document.createElement('span');
+            if (actual) span.className = ROLES[actual] ? ROLES[actual].clase : '';
+            span.textContent = texto.slice(inicio, k);
+            cont.appendChild(span);
+            inicio = k;
+            actual = siguiente;
+          }
+        }
+
+        renderLeyendaPistas(rangos.map(function (r) { return r.rol; }));
+      }
+
+      function renderLeyendaPistas(roles) {
+        var leyenda = qs('#jugar-leyenda');
+        if (!leyenda) return;
+
+        limpiarNodo(leyenda);
+        var vistos = {};
+        var orden = ['definicion', 'indicador', 'relleno'];
+        var mostrados = 0;
+
+        orden.forEach(function (rol) {
+          if (roles.indexOf(rol) === -1 || vistos[rol]) return;
+          vistos[rol] = true;
+          mostrados++;
+
+          var item = crear('span', 'clue-legend-item');
+          item.appendChild(crear('span', 'clue-legend-dot ' + rol));
+          item.appendChild(document.createTextNode(ROLES[rol].etiqueta));
+          leyenda.appendChild(item);
+        });
+
+        leyenda.hidden = mostrados === 0;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Pizarra                                                      */
+      /* ------------------------------------------------------------ */
+
+      function pizarraVaciaEstado() {
+        return {
+          letras: [],
+          usadas: {},
+          seleccion: null,
+          historial: []
+        };
+      }
+
+      function cargarPizarra(id) {
+        var guardada = leerJSON(STORAGE.pizarra + id, null);
+        var p = pizarraVaciaEstado();
+
+        if (guardada && Array.isArray(guardada.letras)) {
+          p.letras = guardada.letras.map(function (l) {
+            return normalizarRespuestaJS(l).charAt(0);
+          }).filter(function (l) { return /^[A-ZÑ]$/.test(l); });
+          p.usadas = guardada.usadas && typeof guardada.usadas === 'object' ? guardada.usadas : {};
+        }
+
+        state.pizarra = p;
+      }
+
+      function guardarPizarra() {
+        if (!state.criptico || !state.pizarra) return;
+        guardarJSON(STORAGE.pizarra + state.criptico.id, {
+          letras: state.pizarra.letras,
+          usadas: state.pizarra.usadas
+        });
+      }
+
+      function configurarPizarra() {
+        qs('#pizarra-cerrar').addEventListener('click', cerrarModalPizarra);
+        qs('#pizarra-cerrar-bottom').addEventListener('click', cerrarModalPizarra);
+
+        qs('#pizarra-clue').addEventListener('click', function (event) {
+          var palabra = event.target.closest ? event.target.closest('.pizarra-word') : null;
+          if (!palabra || !state.pizarra) return;
+          var indice = Number(palabra.dataset.palabra);
+          agregarPalabraPizarra(indice);
+        });
+
+        qs('.pizarra-tools').addEventListener('click', function (event) {
+          var boton = event.target.closest ? event.target.closest('[data-pizarra-accion]') : null;
+          if (boton) accionPizarra(boton.dataset.pizarraAccion);
+        });
+
+        qs('#pizarra-agregar').addEventListener('click', agregarPalabraPersonalizada);
+
+        qs('#pizarra-input').addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          agregarPalabraPersonalizada();
+        });
+
+        qs('#pizarra-mesa').addEventListener('dragover', function (event) {
+          event.preventDefault();
+        });
+      }
+
+      function abrirModalPizarra() {
+        if (!state.criptico) return;
+        if (!state.pizarra) cargarPizarra(state.criptico.id);
+        renderPizarra();
+        abrirModal(qs('#modal-pizarra'), '#pizarra-cerrar');
+      }
+
+      function cerrarModalPizarra() {
+        cerrarModal(qs('#modal-pizarra'));
+      }
+
+      function renderPizarra() {
+        if (!state.criptico || !state.pizarra) return;
+
+        renderPizarraClue();
+        renderPizarraMesa();
+
+        var p = state.pizarra;
+        var tieneLetras = p.letras.length > 0;
+        var hayUsadas = Object.keys(p.usadas).length > 0;
+        var herramientas = qsa('.pizarra-tools [data-pizarra-accion]');
+        herramientas.forEach(function (boton) {
+          var accion = boton.dataset.pizarraAccion;
+          boton.disabled = false;
+          if (accion === 'deshacer') boton.disabled = p.historial.length === 0;
+          else if (accion === 'vaciar') boton.disabled = !tieneLetras && !hayUsadas;
+          else boton.disabled = p.letras.length < 2;
+        });
+      }
+
+      function renderPizarraClue() {
+        var cont = qs('#pizarra-clue');
+        limpiarNodo(cont);
+
+        var texto = state.criptico.enunciado || '';
+        if (!texto) {
+          cont.appendChild(crear('p', 'pizarra-vacia', 'No hay enunciado.'));
+          return;
+        }
+
+        var palabras = palabrasEnTexto(texto);
+        var ultimo = 0;
+
+        palabras.forEach(function (palabra, indice) {
+          if (palabra.start > ultimo) {
+            cont.appendChild(document.createTextNode(texto.slice(ultimo, palabra.start)));
+          }
+
+          var span = crear('span', 'pizarra-word', palabra.texto);
+          span.dataset.palabra = String(indice);
+          if (state.pizarra.usadas[indice]) span.classList.add('is-usada');
+          cont.appendChild(span);
+          ultimo = palabra.end;
+        });
+
+        if (ultimo < texto.length) {
+          cont.appendChild(document.createTextNode(texto.slice(ultimo)));
+        }
+
+        cont.appendChild(document.createTextNode(' '));
+        var enumeracion = crear('span', 'pizarra-enum', '(' + state.criptico.letras + ')');
+        cont.appendChild(enumeracion);
+      }
+
+      function renderPizarraMesa() {
+        var mesa = qs('#pizarra-mesa');
+        limpiarNodo(mesa);
+
+        var p = state.pizarra;
+        if (!p.letras.length) {
+          mesa.appendChild(crear('p', 'pizarra-vacia', 'Toca una palabra del enunciado para traer sus letras.'));
+          return;
+        }
+
+        p.letras.forEach(function (letra, indice) {
+          var tile = crear('div', 'pizarra-tile', letra);
+          tile.draggable = true;
+          tile.tabIndex = 0;
+          tile.dataset.index = String(indice);
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('aria-label', 'Letra ' + letra + '. Toca para seleccionar o mover.');
+          if (p.seleccion === indice) tile.classList.add('is-selected');
+
+          tile.addEventListener('dragstart', function (event) {
+            state.pizarraArrastre = indice;
+            tile.classList.add('is-dragging');
+            try {
+              event.dataTransfer.effectAllowed = 'move';
+              event.dataTransfer.setData('text/plain', String(indice));
+            } catch (err) {}
+          });
+
+          tile.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            try { event.dataTransfer.dropEffect = 'move'; } catch (err) {}
+          });
+
+          tile.addEventListener('drop', function (event) {
+            event.preventDefault();
+            var desde = state.pizarraArrastre;
+            state.pizarraArrastre = null;
+            if (desde !== null && desde !== undefined) moverLetraPizarra(desde, indice);
+          });
+
+          tile.addEventListener('dragend', function () {
+            state.pizarraArrastre = null;
+            tile.classList.remove('is-dragging');
+          });
+
+          tile.addEventListener('click', function () {
+            if (p.seleccion === null) {
+              p.seleccion = indice;
+              renderPizarraMesa();
+              return;
+            }
+            if (p.seleccion === indice) {
+              p.seleccion = null;
+              renderPizarraMesa();
+              return;
+            }
+            moverLetraPizarra(p.seleccion, indice);
+          });
+
+          tile.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            if (p.seleccion === null) {
+              p.seleccion = indice;
+              renderPizarraMesa();
+            } else if (p.seleccion === indice) {
+              p.seleccion = null;
+              renderPizarraMesa();
+            } else {
+              moverLetraPizarra(p.seleccion, indice);
+            }
+          });
+
+          mesa.appendChild(tile);
+        });
+      }
+
+      function clonarUsadasPizarra() {
+        var copia = {};
+        Object.keys(state.pizarra.usadas).forEach(function (k) {
+          if (state.pizarra.usadas[k]) copia[k] = true;
+        });
+        return copia;
+      }
+
+      function snapshotPizarra() {
+        return {
+          letras: state.pizarra.letras.slice(),
+          usadas: clonarUsadasPizarra()
+        };
+      }
+
+      function pushHistorialPizarra() {
+        var p = state.pizarra;
+        p.historial.push(snapshotPizarra());
+        if (p.historial.length > 50) p.historial.shift();
+      }
+
+      function moverLetraPizarra(desde, hasta) {
+        var p = state.pizarra;
+        if (!p || desde === hasta) {
+          if (p) p.seleccion = null;
+          renderPizarra();
+          return;
+        }
+
+        desde = Number(desde);
+        hasta = Number(hasta);
+        if (!isFinite(desde) || !isFinite(hasta) || desde < 0 || hasta < 0 || desde >= p.letras.length || hasta >= p.letras.length) {
+          p.seleccion = null;
+          renderPizarra();
+          return;
+        }
+
+        pushHistorialPizarra();
+        var letra = p.letras.splice(desde, 1)[0];
+        p.letras.splice(hasta, 0, letra);
+        p.seleccion = null;
+        guardarPizarra();
+        renderPizarra();
+      }
+
+      function letrasDePalabra(texto) {
+        return normalizarRespuestaJS(texto).replace(/[^A-ZÑ]/g, '').split('');
+      }
+
+      function agregarPalabraPizarra(indice) {
+        var p = state.pizarra;
+        if (!p) return;
+        if (p.usadas[indice]) {
+          toast('Esa palabra ya está en la mesa.', true);
+          return;
+        }
+
+        var palabras = palabrasEnTexto(state.criptico.enunciado || '');
+        var palabra = palabras[indice];
+        if (!palabra) return;
+
+        var letras = letrasDePalabra(palabra.texto);
+        if (!letras.length) return;
+
+        pushHistorialPizarra();
+        p.letras = p.letras.concat(letras);
+        p.usadas[indice] = true;
+        p.seleccion = null;
+        guardarPizarra();
+        renderPizarra();
+      }
+
+      function accionPizarra(accion) {
+        var p = state.pizarra;
+        if (!p) return;
+
+        if (accion === 'deshacer') {
+          if (!p.historial.length) {
+            toast('No hay nada que deshacer.', true);
+            return;
+          }
+          var anterior = p.historial.pop();
+          p.letras = anterior.letras;
+          p.usadas = anterior.usadas;
+          p.seleccion = null;
+          guardarPizarra();
+          renderPizarra();
+          return;
+        }
+
+        if (accion === 'vaciar') {
+          if (!p.letras.length && !Object.keys(p.usadas).length) return;
+          pushHistorialPizarra();
+          p.letras = [];
+          p.usadas = {};
+          p.seleccion = null;
+          guardarPizarra();
+          renderPizarra();
+          return;
+        }
+
+        if (p.letras.length < 2) return;
+
+        if (accion === 'mezclar') {
+          pushHistorialPizarra();
+          for (var i = p.letras.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = p.letras[i];
+            p.letras[i] = p.letras[j];
+            p.letras[j] = tmp;
+          }
+          p.seleccion = null;
+          guardarPizarra();
+          renderPizarra();
+          return;
+        }
+
+        if (accion === 'invertir') {
+          pushHistorialPizarra();
+          p.letras.reverse();
+          p.seleccion = null;
+          guardarPizarra();
+          renderPizarra();
+          return;
+        }
+
+        if (accion === 'rueda') {
+          pushHistorialPizarra();
+          p.letras.push(p.letras.shift());
+          p.seleccion = null;
+          guardarPizarra();
+          renderPizarra();
+        }
+      }
+
+      function agregarPalabraPersonalizada() {
+        var input = qs('#pizarra-input');
+        if (!input || !state.pizarra) return;
+
+        var letras = letrasDePalabra(input.value);
+        if (!letras.length) {
+          input.focus();
+          return;
+        }
+
+        pushHistorialPizarra();
+        state.pizarra.letras = state.pizarra.letras.concat(letras);
+        state.pizarra.seleccion = null;
+        input.value = '';
+        guardarPizarra();
+        renderPizarra();
+        input.focus();
+      }
+
+      function initJugar() {
+        mostrarVista('jugar');
+        qs('#jugar-cargando').hidden = false;
+        qs('#jugar-error').hidden = true;
+        qs('#jugar-contenido').hidden = true;
+
+        if (!BOOT.id) {
+          mostrarErrorJuego('No encontramos ese críptico.');
+          return;
+        }
+
+        api('obtenerCriptico', [BOOT.id]).then(function (res) {
+          state.criptico = res.criptico;
+          renderJugar(res.criptico);
+        }).catch(function (err) {
+          mostrarErrorJuego(mensajeError(err));
+        });
+      }
+
+      function mostrarErrorJuego(mensaje) {
+        qs('#jugar-cargando').hidden = true;
+        qs('#jugar-contenido').hidden = true;
+        qs('#jugar-error').hidden = false;
+        qs('#jugar-error-texto').textContent = mensaje || 'No se pudo abrir el críptico.';
+      }
+
+      function renderJugar(c) {
+        qs('#jugar-cargando').hidden = true;
+        qs('#jugar-error').hidden = true;
+        qs('#jugar-contenido').hidden = false;
+
+        qs('#jugar-autor').textContent = c.autor === 'Anónimo' ? 'Pista anónima' : 'Pista creada por ' + c.autor;
+        qs('#jugar-enunciado').textContent = c.enunciado;
+        qs('#jugar-enumeracion').textContent = '(' + c.letras + ')';
+
+        var tipos = qs('#jugar-tipos');
+        limpiarNodo(tipos);
+        (c.tipos || []).forEach(function (tipo) {
+          tipos.appendChild(crearPill(tipo));
+        });
+
+        state.playInputs = crearCasillas(qs('#jugar-letras'), c.letras, {
+          onEnter: comprobarJuego,
+          onChange: function () {
+            var msg = qs('#jugar-mensaje');
+            msg.textContent = '';
+            msg.className = 'play-message';
+          }
+        });
+
+        var btnPistas = qs('#btn-pistas');
+        btnPistas.hidden = false;
+        btnPistas.textContent = 'Pistas';
+
+        var btnComprobar = qs('#btn-comprobar');
+        btnComprobar.hidden = false;
+        btnComprobar.disabled = false;
+
+        qs('#jugar-solucion').hidden = true;
+        qs('#btn-reintentar').hidden = true;
+        qs('#jugar-mensaje').textContent = '';
+        qs('#jugar-mensaje').className = 'play-message';
+
+        qs('#btn-copiar-jugar').setAttribute('data-copy-id', c.id);
+        var urlReto = urlJugar(c.id);
+        if (!urlReto || urlReto === '#') urlReto = c.url || '';
+        qs('#btn-whatsapp-jugar').href = 'https://wa.me/?text=' + encodeURIComponent(
+          'Te reto con este críptico' + (c.autor === 'Anónimo' ? '' : ' de ' + c.autor) + ': ' + urlReto
+        );
+
+        cargarPizarra(c.id);
+
+        var entry = state.jugadas[c.id];
+        renderCluePistas(entry);
+        if (entry && entry.letrasReveladas) aplicarLetrasReveladas(entry);
+
+        conectarBotonesJuego();
+
+        if (entry && entry.resuelto && entry.respuesta) {
+          rellenarYMostrarSolucion(entry, true);
+        }
+      }
+
+      function aplicarLetrasReveladas(entry) {
+        if (!entry || !entry.letrasReveladas) return;
+
+        Object.keys(entry.letrasReveladas).forEach(function (posicion) {
+          var indice = Number(posicion);
+          var input = state.playInputs[indice];
+          if (!input) return;
+          input.value = entry.letrasReveladas[posicion];
+          input.classList.add('is-hint');
+          input.readOnly = true;
+          input.disabled = true;
+        });
+      }
+
+      function conectarBotonesJuego() {
+        var btnComprobar = qs('#btn-comprobar');
+        var btnPistas = qs('#btn-pistas');
+        var btnPizarra = qs('#btn-pizarra');
+        var btnReintentar = qs('#btn-reintentar');
+
+        if (btnComprobar.dataset.conectado) return;
+        btnComprobar.dataset.conectado = '1';
+
+        btnComprobar.addEventListener('click', comprobarJuego);
+        btnPistas.addEventListener('click', abrirModalPistas);
+        btnPizarra.addEventListener('click', abrirModalPizarra);
+        btnReintentar.addEventListener('click', reiniciarJuego);
+      }
+
+      function aplicarResultadoJuego(res, entry, id, inputs) {
+        entry.intento = true;
+
+        if (res.correcto) {
+          entry.resuelto = true;
+          entry.contado = true;
+          entry.respuesta = res.respuesta;
+          entry.explicacion = res.explicacion;
+          entry.anatomia = res.anatomia;
+          entry.segmentos = res.segmentos || entry.segmentos || null;
+          state.jugadas[id] = entry;
+          guardarJugadas();
+          rellenarYMostrarSolucion(entry, false);
+          return;
+        }
+
+        state.jugadas[id] = entry;
+        guardarJugadas();
+
+        var msg = qs('#jugar-mensaje');
+        msg.textContent = 'Todavía no. Revisa las pistas o prueba otra palabra.';
+        msg.className = 'play-message is-error';
+
+        inputs.forEach(function (input) {
+          input.classList.remove('is-wrong');
+          input.classList.add('is-wrong');
+          setTimeout(function () { input.classList.remove('is-wrong'); }, 600);
+        });
+        inputs[0].focus();
+      }
+
+      function comprobarJuego() {
+        if (!state.criptico || state.checking) return;
+
+        var actual = state.jugadas[state.criptico.id];
+        if (actual && actual.resuelto) return;
+
+        if (actual) aplicarLetrasReveladas(actual);
+
+        var inputs = state.playInputs || [];
+        var intento = inputs.map(function (i) { return normalizarLetra(i.value); }).join('');
+
+        if (!inputs.length || intento.length !== inputs.length) {
+          var msgVacio = qs('#jugar-mensaje');
+          msgVacio.textContent = 'Completa todas las letras antes de comprobar.';
+          msgVacio.className = 'play-message is-error';
+          var primero = inputs.filter(function (i) { return !i.value; })[0];
+          if (primero) primero.focus();
+          return;
+        }
+
+        var id = state.criptico.id;
+        var entry = state.jugadas[id] || {};
+        var primerIntento = !entry.intento;
+        var primerAcierto = !entry.contado;
+
+        if (state.criptico.respuesta) {
+          var correcto = normalizarRespuestaJS(intento) === normalizarRespuestaJS(state.criptico.respuesta);
+          var resLocal = {
+            correcto: correcto,
+            respuesta: state.criptico.respuesta,
+            explicacion: state.criptico.explicacion,
+            anatomia: state.criptico.anatomia,
+            segmentos: state.criptico.segmentos
+          };
+
+          aplicarResultadoJuego(resLocal, entry, id, inputs);
+
+          // Los contadores se actualizan en segundo plano; la interfaz no espera.
+          api('comprobarRespuesta', [id, intento, state.uid, primerIntento, correcto && primerAcierto]).catch(function () {});
+          return;
+        }
+
+        state.checking = true;
+        var btn = qs('#btn-comprobar');
+        setBusy(btn, true, 'Comprobando…');
+        var msg = qs('#jugar-mensaje');
+        msg.textContent = '';
+        msg.className = 'play-message';
+
+        api('comprobarRespuesta', [id, intento, state.uid, primerIntento, primerAcierto]).then(function (res) {
+          aplicarResultadoJuego(res, entry, id, inputs);
+          state.checking = false;
+          setBusy(btn, false);
+          if (entry.resuelto) btn.hidden = true;
+        }).catch(function (err) {
+          state.checking = false;
+          setBusy(btn, false);
+          msg.textContent = mensajeError(err);
+          msg.className = 'play-message is-error';
+        });
+      }
+
+      function rellenarYMostrarSolucion(sol, desdeLocal) {
+        var respuestaNorm = normalizarRespuestaJS(sol.respuesta || '');
+        var inputs = state.playInputs || [];
+
+        inputs.forEach(function (input, index) {
+          input.value = respuestaNorm.charAt(index) || '';
+          input.disabled = true;
+          input.classList.add('is-correct');
+          input.classList.remove('is-wrong');
+        });
+
+        qs('#btn-comprobar').hidden = true;
+        qs('#btn-pistas').hidden = true;
+        cerrarModalPistas();
+        qs('#jugar-solucion').hidden = false;
+        qs('#btn-reintentar').hidden = false;
+
+        qs('#solucion-respuesta').textContent = sol.respuesta || '';
+        var explicacion = qs('#solucion-explicacion');
+        explicacion.textContent = sol.explicacion || '';
+        explicacion.hidden = !sol.explicacion;
+
+        var anatomia = qs('#solucion-anatomia');
+        limpiarNodo(anatomia);
+
+        var partes = [];
+        var segmentosSolucion = sol.segmentos || (state.criptico && state.criptico.segmentos);
+
+        if (Array.isArray(segmentosSolucion) && segmentosSolucion.length) {
+          segmentosSolucion.forEach(function (segmento) {
+            var rol = ROLES[segmento.rol];
+            if (!rol || !segmento.texto) return;
+            partes.push([rol.etiqueta, segmento.texto]);
+          });
+        } else {
+          partes = [
+            ['Definición', sol.anatomia && sol.anatomia.definicion],
+            ['Indicador', sol.anatomia && sol.anatomia.indicador],
+            ['Relleno', sol.anatomia && sol.anatomia.relleno],
+            ['Conector', sol.anatomia && sol.anatomia.conector]
+          ];
+        }
+
+        partes.forEach(function (par) {
+          if (!par[1]) return;
+          var row = crear('p', 'anatomy-row');
+          row.appendChild(crear('strong', null, par[0] + ': '));
+          row.appendChild(document.createTextNode(par[1]));
+          anatomia.appendChild(row);
+        });
+
+        var msg = qs('#jugar-mensaje');
+        msg.textContent = desdeLocal ? 'Ya lo habías resuelto.' : '¡Correcto!';
+        msg.className = 'play-message is-success';
+      }
+
+      function reiniciarJuego() {
+        var id = state.criptico.id;
+        var entry = state.jugadas[id] || {};
+
+        entry.resuelto = false;
+        delete entry.respuesta;
+        delete entry.explicacion;
+        delete entry.anatomia;
+        delete entry.segmentos;
+        delete entry.letrasReveladas;
+        delete entry.pistasUsadas;
+        delete entry.pistasVistas;
+        delete entry.fragmentosRevelados;
+        state.jugadas[id] = entry;
+        guardarJugadas();
+        renderCluePistas(entry);
+
+        cerrarModales();
+        qs('#jugar-solucion').hidden = true;
+        qs('#btn-comprobar').hidden = false;
+        qs('#btn-comprobar').disabled = false;
+        qs('#btn-pistas').hidden = false;
+        qs('#btn-pistas').textContent = 'Pistas';
+        qs('#btn-reintentar').hidden = true;
+
+        state.playInputs.forEach(function (input) {
+          input.value = '';
+          input.disabled = false;
+          input.readOnly = false;
+          input.classList.remove('is-correct', 'is-wrong', 'is-hint');
+        });
+
+        var msg = qs('#jugar-mensaje');
+        msg.textContent = '';
+        msg.className = 'play-message';
+        if (state.playInputs.length) state.playInputs[0].focus();
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Mis crípticos                                                */
+      /* ------------------------------------------------------------ */
+
+      function initMis() {
+        mostrarVista('mis');
+        var lista = qs('#mis-lista');
+        var cargando = qs('#mis-cargando');
+        var vacio = qs('#mis-vacio');
+        var error = qs('#mis-error');
+
+        cargando.hidden = false;
+        vacio.hidden = true;
+        error.hidden = true;
+
+        api('listarMisCripticos', [state.uid]).then(function (res) {
+          cargando.hidden = true;
+          var items = res.items || [];
+          if (!items.length) {
+            vacio.hidden = false;
+            return;
+          }
+          renderLista(lista, items, true);
+        }).catch(function (err) {
+          cargando.hidden = true;
+          error.hidden = false;
+          error.textContent = mensajeError(err);
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Arranque                                                     */
+      /* ------------------------------------------------------------ */
+
+      function init() {
+        state.uid = obtenerUID();
+        cargarJugadas();
+        configurarEnlaces();
+        configurarModales();
+
+        document.addEventListener('click', function (event) {
+          var copyId = event.target.closest ? event.target.closest('[data-copy-id]') : null;
+          if (copyId) {
+            event.preventDefault();
+            copiarEnlace(copyId.getAttribute('data-copy-id'));
+            return;
+          }
+
+          var copyInput = event.target.closest ? event.target.closest('[data-copy-input]') : null;
+          if (copyInput) {
+            event.preventDefault();
+            var input = qs('#' + copyInput.getAttribute('data-copy-input'));
+            if (!input || !input.value) {
+              toast('No hay ningún enlace que copiar.', true);
+              return;
+            }
+            copiarTexto(input.value).then(function () {
+              toast('Enlace copiado');
+            }).catch(function () {
+              input.focus();
+              input.select();
+              toast('Copia el enlace manualmente.', true);
+            });
+          }
+        });
+
+        if (BOOT.vista === 'crear') initCrear();
+        else if (BOOT.vista === 'creado') initCreado();
+        else if (BOOT.vista === 'jugar') initJugar();
+        else if (BOOT.vista === 'mis') initMis();
+        else if (BOOT.vista === 'no-encontrado') mostrarVista('no-encontrado');
+        else initInicio();
+
+        try {
+          if (window.top && window.top !== window) {
+            window.top.postMessage({ tipo: 'mc:listo' }, '*');
+          }
+        } catch (err) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

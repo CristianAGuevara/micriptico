@@ -1,0 +1,12 @@
+# Apps Script / clasp
+.clasp.json
+.clasprc.json
+
+# Dependencias y artefactos
+node_modules/
+_site/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
