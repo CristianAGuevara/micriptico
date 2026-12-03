@@ -117,7 +117,7 @@ en vez de `script.google.com`, usa la carpeta `docs/` de este proyecto como pág
 
 La página de GitHub Pages es solo un envoltorio: carga la app de Apps Script en un iframe y le pasa la dirección pública para que los enlaces se generen con ese dominio. Las instrucciones completas están en `docs/README.md`.
 
-Si no quieres escribir la URL en `config.js`, el repositorio incluye `.github/workflows/pages.yml`. Crea en GitHub la variable `MICRIPTICO_APPS_SCRIPT_URL` con la URL `/exec` y cambia **Settings → Pages → Source** a **GitHub Actions**. El workflow inyecta la URL al publicar; la variable es de compilación, no de ejecución, y la URL sigue siendo pública en el `config.js` desplegado.
+Si no quieres escribir la URL en `config.js`, el proyecto incluye el workflow `.github/workflows/pages.yml`. Si tu repositorio no lo tiene todavía, añádelo desde GitHub o usa la opción de `config.js`. Crea en GitHub la variable `MICRIPTICO_APPS_SCRIPT_URL` con la URL `/exec` y cambia **Settings → Pages → Source** a **GitHub Actions**. El workflow inyecta la URL al publicar; la variable es de compilación, no de ejecución, y la URL sigue siendo pública en el `config.js` desplegado.
 
 Si usas un dominio propio, puedes fijarlo en Apps Script con la propiedad `PUBLIC_BASE_URL`:
 

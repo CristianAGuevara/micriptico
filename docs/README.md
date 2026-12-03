@@ -49,7 +49,7 @@ La URL debe ser exactamente la de la implementación, terminada en `/exec`.
 
 ### Opción B: inyectarla con GitHub Actions
 
-El repositorio incluye el workflow `.github/workflows/pages.yml`. Si lo usas, **no edites `docs/config.js`**: el workflow copia la web a `_site/` y sustituye el valor por el de una variable de repositorio antes de publicar.
+El proyecto incluye el workflow `.github/workflows/pages.yml`. Si no aparece en tu repositorio, añádelo desde GitHub o usa la opción A. Si lo usas, **no edites `docs/config.js`**: el workflow copia la web a `_site/` y sustituye el valor por el de una variable de repositorio antes de publicar.
 
 1. En GitHub, abre **Settings → Secrets and variables → Actions**.
 2. En **Variables**, pulsa **New repository variable**.
