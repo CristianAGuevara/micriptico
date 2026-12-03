@@ -157,7 +157,7 @@ Esa propiedad tiene prioridad sobre la dirección que detecta GitHub Pages.
 
 No has cambiado el valor de ejemplo de `docs/config.js`, el archivo no se ha subido a GitHub, o el workflow de Actions no encontró la variable `MICRIPTICO_APPS_SCRIPT_URL`.
 
-### El workflow de GitHub Actions falla
+### El workflow de GitHub Actions falla o la web muestra “Falta configurar la URL de Apps Script”
 
 Revisa:
 
