@@ -2273,14 +2273,14 @@
         <a href="#" data-nav="crear">Crear</a>
         <a href="#" data-nav="mis">Mis crípticos</a>
       </nav>
-      <a class="btn btn-primary btn-sm header-cta" href="#" data-nav="crear">Publicar una pista</a>
+      <a class="btn btn-primary btn-sm header-cta" href="#" data-nav="crear">Publicar un críptico</a>
     </div>
   </header>
 
   <main id="main" class="wrap">
     <section id="view-inicio" class="view" hidden>
       <div class="home-masthead">
-        <span>Mi Críptico · Periódico de pistas · Edición abierta</span>
+        <span>Mi Críptico · Periódico de crípticos · Edición abierta</span>
         <span>Edición abierta</span>
       </div>
 
@@ -2292,14 +2292,14 @@
             Una definición. Una respuesta. Un pequeño descubrimiento para acompañar el café.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="#" data-nav="crear">Publicar una pista</a>
+            <a class="btn btn-primary btn-lg" href="#" data-nav="crear">Publicar un críptico</a>
             <a class="btn btn-ghost btn-lg" href="#" data-nav="mis">Ver los míos</a>
           </div>
-          <p class="hero-note">La pista se publica al instante.</p>
+          <p class="hero-note">El críptico se publica al instante.</p>
         </div>
 
-        <aside class="home-featured" id="inicio-destacado" hidden aria-label="Pista destacada">
-          <p class="eyebrow">Pista destacada</p>
+        <aside class="home-featured" id="inicio-destacado" hidden aria-label="Críptico destacado">
+          <p class="eyebrow">Críptico destacado</p>
           <div class="feature-card" id="inicio-destacado-card"></div>
         </aside>
       </div>
@@ -2308,7 +2308,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Comunidad</p>
-            <h2 id="recientes-titulo">Últimas pistas</h2>
+            <h2 id="recientes-titulo">Últimos crípticos</h2>
             <p class="section-sub">Edición abierta · actualizada al momento</p>
           </div>
           <a class="text-link" href="#" data-nav="crear">Crear el mío</a>
@@ -2319,7 +2319,7 @@
           <h2>Todavía no hay crípticos</h2>
           <p>Sé la primera persona en crear uno y compártelo con quien quieras.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#" data-nav="crear">Publicar una pista</a>
+            <a class="btn btn-primary" href="#" data-nav="crear">Publicar un críptico</a>
           </div>
         </div>
         <p id="recientes-error" class="notice notice-error" hidden role="alert"></p>
@@ -2331,7 +2331,7 @@
         <p class="eyebrow">Crear</p>
         <h1>Publica un críptico</h1>
         <p>
-          Escribe la pista, la respuesta y compártela. Se publica al instante y cualquiera
+          Escribe el enunciado y la respuesta, y comparte el críptico. Se publica al instante y cualquiera
           con el enlace podrá jugarlo.
         </p>
       </div>
@@ -2359,7 +2359,7 @@
           <div id="col-form" class="create-col form-col" role="tabpanel" aria-labelledby="tab-form">
             <section class="form-section">
               <div class="section-title-row">
-                <h2>La pista</h2>
+                <h2>El enunciado</h2>
                 <p id="draft-status" class="draft-status" aria-live="polite"></p>
               </div>
 
@@ -2502,9 +2502,9 @@
             <div class="preview-sticky">
               <p class="preview-label">Vista previa</p>
               <article class="play-card preview-card">
-                <p class="byline" id="preview-autor">Pista creada por…</p>
+                <p class="byline" id="preview-autor">Críptico creado por…</p>
                 <h3 class="clue">
-                  <span id="preview-enunciado">Escribe el enunciado de tu pista…</span>
+                  <span id="preview-enunciado">Escribe el enunciado de tu críptico…</span>
                   <span class="clue-meta-inline">
                     <span class="enum" id="preview-enumeracion"></span>
                     <span class="types" id="preview-tipos"></span>
@@ -2646,7 +2646,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Mi Críptico — una pista, un enlace, un reto. · <a href="#" data-nav="crear">Crear un críptico</a></p>
+    <p>Mi Críptico — un críptico, un enlace, un reto. · <a href="#" data-nav="crear">Crear un críptico</a></p>
   </footer>
 
   <div id="modal-pistas" class="modal" hidden>
@@ -3299,7 +3299,7 @@
 
         limpiarNodo(card);
 
-        var byline = item.autor === 'Anónimo' ? 'Pista anónima' : 'Pista creada por ' + (item.autor || 'Anónimo');
+        var byline = item.autor === 'Anónimo' ? 'Críptico anónimo' : 'Críptico creado por ' + (item.autor || 'Anónimo');
         card.appendChild(crear('p', 'byline', byline));
 
         var clue = crear('h3', 'feature-clue');
@@ -4026,11 +4026,11 @@
         var panel = qs('#preview-pistas-panel');
 
         var nombre = data.autor;
-        if (!nombre) autor.textContent = 'Pista creada por…';
-        else if (data.mostrarAutor) autor.textContent = 'Pista creada por ' + nombre;
-        else autor.textContent = 'Pista anónima';
+        if (!nombre) autor.textContent = 'Críptico creado por…';
+        else if (data.mostrarAutor) autor.textContent = 'Críptico creado por ' + nombre;
+        else autor.textContent = 'Críptico anónimo';
 
-        enunciado.textContent = data.enunciado || 'Escribe el enunciado de tu pista…';
+        enunciado.textContent = data.enunciado || 'Escribe el enunciado de tu críptico…';
 
         var norm = normalizarRespuestaJS(data.respuesta);
         var valida = /^[A-ZÑ]+$/.test(norm) && norm.length >= 2 && norm.length <= 20;
@@ -4367,7 +4367,7 @@
         if (url === '#') url = '';
 
         qs('#exito-enunciado').textContent = data.enunciado || 'Tu críptico ya está publicado.';
-        qs('#exito-autor').textContent = data.mostrarAutor === false ? 'Pista anónima' : 'Pista creada por ' + (data.autor || '');
+        qs('#exito-autor').textContent = data.mostrarAutor === false ? 'Críptico anónimo' : 'Críptico creado por ' + (data.autor || '');
         qs('#exito-anonimo').hidden = data.mostrarAutor !== false && data.autor !== 'Anónimo';
 
         var input = qs('#share-link');
@@ -5293,7 +5293,7 @@
         qs('#jugar-error').hidden = true;
         qs('#jugar-contenido').hidden = false;
 
-        qs('#jugar-autor').textContent = c.autor === 'Anónimo' ? 'Pista anónima' : 'Pista creada por ' + c.autor;
+        qs('#jugar-autor').textContent = c.autor === 'Anónimo' ? 'Críptico anónimo' : 'Críptico creado por ' + c.autor;
         qs('#jugar-enunciado').textContent = c.enunciado;
         qs('#jugar-enumeracion').textContent = '(' + c.letras + ')';
 
