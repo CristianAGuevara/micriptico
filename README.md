@@ -9,6 +9,7 @@ Web app sencilla para crear crípticos, guardarlos en Google Sheets y compartirl
 - Tipos de juego, pistas y segmentos interactivos opcionales.
 - Pistas una a una: el jugador elige qué quiere revelar y lleva un contador local.
 - Pista de letra: revela una letra de la respuesta cada vez.
+- Los crípticos que ya has resuelto se marcan con un borde verde y la etiqueta «Resuelto».
 - Pizarra: selecciona palabras, mueve letras y prueba anagramas.
 - Vista previa y autoguardado del borrador.
 - Moderación básica desde la hoja.
@@ -168,7 +169,7 @@ Quien abra el enlace verá el enunciado, la enumeración y las casillas. La enum
 Al pulsar **Pistas** se abre el menú **Ayuda**:
 
 - Solo se muestran los nombres de las pistas disponibles, no sus textos.
-- El jugador elige una: Indicador, Relleno, Definición, Pista extra o Letra.
+- El jugador elige una: Definición, Indicador, Relleno, Pista extra o Letra.
 - La pista se carga y se muestra por separado.
 - El contador “Llevas…” se guarda en el navegador.
 - **Letra** revela una letra de la respuesta cada vez. Esa casilla queda fija y no se puede borrar, para que el jugador no se quede con un hueco imposible de rellenar.
@@ -188,6 +189,8 @@ El botón **Pizarra** abre una mesa de letras para probar anagramas:
 ### Mis crípticos
 
 Aparecen los crípticos creados desde ese navegador. Se identifican mediante un UUID guardado en el navegador y una cookie de respaldo.
+
+En el listado de inicio y en **Mis crípticos**, los que ya has resuelto en este navegador muestran un borde verde y la etiqueta **Resuelto**.
 
 Si se borran los datos del navegador o se usa otro navegador, esa lista se pierde. Los enlaces compartidos siguen funcionando.
 

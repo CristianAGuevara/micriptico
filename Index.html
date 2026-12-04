@@ -268,6 +268,14 @@
       box-shadow: var(--shadow);
     }
     .card--inactive { opacity: .72; }
+    .card--solved {
+      border-color: rgba(22, 101, 52, .38);
+      box-shadow: inset 4px 0 0 #22c55e, 0 2px 0 rgba(31, 41, 51, .02);
+    }
+    .card--solved:hover {
+      border-color: rgba(22, 101, 52, .62);
+      box-shadow: inset 4px 0 0 #16a34a, var(--shadow);
+    }
     .card-top {
       display: flex;
       flex-wrap: wrap;
@@ -322,6 +330,7 @@
     }
     .pill--accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); }
     .pill--warning { background: var(--warning-bg); border-color: transparent; color: var(--warning-ink); }
+    .pill--success { background: var(--success-bg); border-color: transparent; color: var(--success); }
 
     .btn {
       display: inline-flex;
@@ -1977,6 +1986,7 @@
       };
       var ROLES_ORDEN = ['definicion', 'relleno', 'indicador', 'conector'];
       var ROLES_CON_AYUDA = ['definicion', 'indicador', 'relleno'];
+      var ORDEN_PISTAS = { definicion: 0, indicador: 1, relleno: 2, general: 3, letra: 4 };
 
       var ERROR_MAP = {
         autor: { input: '#autor', error: '#error-autor' },
@@ -2401,10 +2411,22 @@
       }
 
       function crearTarjeta(item, esMio) {
-        var card = crear('article', 'card' + (item.activo === false ? ' card--inactive' : ''));
+        var entry = state.jugadas[item.id];
+        var resuelto = !!(entry && entry.resuelto);
+        var clases = 'card';
+        if (item.activo === false) clases += ' card--inactive';
+        if (resuelto) clases += ' card--solved';
+
+        var card = crear('article', clases);
         var top = crear('div', 'card-top');
 
         top.appendChild(crearPill(plural(item.letras || 0, 'letra', 'letras'), 'pill--accent'));
+
+        if (resuelto) {
+          var pillResuelto = crearPill('Resuelto', 'pill--success');
+          pillResuelto.title = 'Ya has resuelto este críptico';
+          top.appendChild(pillResuelto);
+        }
 
         if (item.activo === false) top.appendChild(crearPill('Oculto', 'pill--warning'));
         if (esMio && item.mostrarAutor === false) top.appendChild(crearPill('Anónimo'));
@@ -3239,9 +3261,9 @@
         limpiarNodo(panel);
 
         var labels = [];
+        if (data.definicion) labels.push('Definición');
         if (data.indicador) labels.push('Indicador');
         if (data.relleno) labels.push('Relleno');
-        if (data.definicion) labels.push('Definición');
         if (data.ayuda) labels.push('Pista extra');
         labels.push('Letra');
 
@@ -3781,6 +3803,13 @@
         var reveladas = entry.letrasReveladas || {};
         var opciones = (c.pistas || []).slice();
         opciones.push({ tipo: 'letra', etiqueta: 'Letra' });
+        opciones.sort(function (a, b) {
+          var oa = ORDEN_PISTAS[a.tipo];
+          var ob = ORDEN_PISTAS[b.tipo];
+          if (oa === undefined) oa = 99;
+          if (ob === undefined) ob = 99;
+          return oa - ob;
+        });
 
         opciones.forEach(function (opcion) {
           var boton = crear('button', 'hint-option');

@@ -1058,9 +1058,9 @@ function pistasDisponibles_(o) {
   var grupos = agruparSegmentos_(o.segmentos);
   var pistas = [];
 
+  agregarSegmento_(pistas, 'definicion', 'Definición', grupos.definicion, o.ayudaDefinicion);
   agregarSegmento_(pistas, 'indicador', 'Indicador', grupos.indicador, o.ayudaIndicador);
   agregarSegmento_(pistas, 'relleno', 'Relleno', grupos.relleno, o.ayudaRelleno);
-  agregarSegmento_(pistas, 'definicion', 'Definición', grupos.definicion, o.ayudaDefinicion);
 
   if (o.ayuda) {
     pistas.push({
