@@ -139,7 +139,7 @@ Así los enlaces usarán siempre ese dominio, aunque alguien abra la app desde o
 1. Pulsa **Crear**.
 2. Escribe el enunciado, la respuesta y repite la respuesta.
 3. Opcionalmente añade:
-   - Tipos de juego.
+   - Tipos de juego. Se guardan para filtros futuros, pero no se muestran en el inicio ni al jugar.
    - Pista extra.
    - Explicación.
    - Editor de segmentos: marca palabras o rangos y asígnales Definición, Relleno, Indicador o Conector.
@@ -162,7 +162,7 @@ Cada rol puede tener varios fragmentos: varias definiciones, varios indicadores,
 
 ### Jugar
 
-Quien abra el enlace verá el enunciado, la enumeración y las casillas. La enumeración, como `(6)`, y las etiquetas de tipo aparecen al final del enunciado, en la misma línea, no en un bloque aparte. Puede escribir la respuesta, comprobarla y pedir pistas. No necesita cuenta.
+Quien abra el enlace verá el enunciado, la enumeración y las casillas. La enumeración, como `(6)`, aparece al final del enunciado, en la misma línea. Los tipos de juego se guardan, pero no se muestran en el inicio ni al jugar para no dar pistas. Puede escribir la respuesta, comprobarla y pedir pistas. No necesita cuenta.
 
 ### Pistas
 

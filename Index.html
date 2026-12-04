@@ -298,12 +298,6 @@
       color: var(--muted);
       font-size: .78rem;
     }
-    .card-types {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
     .card-counts {
       margin: 0 0 12px;
       color: var(--muted);
@@ -1777,7 +1771,6 @@
             <span id="jugar-enunciado"></span>
             <span class="clue-meta-inline">
               <span class="enum" id="jugar-enumeracion"></span>
-              <span class="types" id="jugar-tipos"></span>
             </span>
           </h1>
 
@@ -2441,18 +2434,6 @@
         var fecha = fechaCorta(item.creadoEn);
         var meta = autor + (fecha ? ' · ' + fecha : '');
         card.appendChild(crear('p', 'card-meta', meta));
-
-        if (item.tipos && item.tipos.length) {
-          var types = crear('div', 'card-types');
-          var max = 3;
-          item.tipos.slice(0, max).forEach(function (tipo) {
-            types.appendChild(crearPill(tipo));
-          });
-          if (item.tipos.length > max) {
-            types.appendChild(crearPill('+' + (item.tipos.length - max)));
-          }
-          card.appendChild(types);
-        }
 
         var partes = [];
         if (item.jugadas) partes.push(plural(item.jugadas, 'jugada', 'jugadas'));
@@ -4458,12 +4439,6 @@
         qs('#jugar-autor').textContent = c.autor === 'Anónimo' ? 'Pista anónima' : 'Pista creada por ' + c.autor;
         qs('#jugar-enunciado').textContent = c.enunciado;
         qs('#jugar-enumeracion').textContent = '(' + c.letras + ')';
-
-        var tipos = qs('#jugar-tipos');
-        limpiarNodo(tipos);
-        (c.tipos || []).forEach(function (tipo) {
-          tipos.appendChild(crearPill(tipo));
-        });
 
         state.playInputs = crearCasillas(qs('#jugar-letras'), c.letras, {
           onEnter: comprobarJuego,

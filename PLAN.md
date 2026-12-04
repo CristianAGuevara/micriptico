@@ -155,8 +155,8 @@ La página muestra:
 - Enunciado del críptico.
 - Enumeración calculada, por ejemplo `(6)`.
 - Casillas, una por letra.
-- Autor o “Anónimo”.
-- Tipos de juego, si el creador los indicó.
+- Autor o "Anónimo".
+- Los tipos de juego se guardan para filtros futuros, pero no se muestran.
 - Botón **Comprobar**.
 - Botón **Pistas**, siempre disponible porque la pista de letra siempre lo está.
 - Botón **Pizarra**, que abre la mesa de letras.
@@ -204,11 +204,11 @@ El botón **Pizarra** abre una pizarra local para probar anagramas:
 ### Desde la página de inicio
 
 - Lista de los últimos crípticos.
-- Cada tarjeta muestra enunciado, autor o “Anónimo”, longitud, fecha, tipos y veces jugado/resuelto.
+- Cada tarjeta muestra enunciado, autor o "Anónimo", longitud, fecha y veces jugado/resuelto.
 - Botón **Jugar**.
 - Botón **Crear críptico**.
 - Enlace **Mis crípticos**.
-- Sin filtros en la v1; los tipos se muestran como etiquetas.
+- Sin filtros en la v1; los tipos se guardan pero no se muestran para no dar pistas.
 
 ---
 
@@ -770,10 +770,10 @@ WhatsApp y otras apps probablemente muestren una vista previa genérica, porque 
 #### Inicio
 
 - Cabecera con marca y navegación: Inicio · Crear · Mis crípticos.
-- Bloque principal: “Crea un críptico y compártelo”.
+- Bloque principal: "Crea un críptico y compártelo".
 - Botón principal **Crear críptico**.
 - Lista de últimos crípticos.
-- Etiquetas de tipos en las tarjetas.
+- Sin etiquetas de tipos en las tarjetas; se guardan para filtros futuros.
 - Estado vacío si todavía no hay ninguno.
 
 #### Crear
@@ -804,7 +804,7 @@ WhatsApp y otras apps probablemente muestren una vista previa genérica, porque 
 #### Jugar
 
 - Enunciado grande.
-- Enumeración y etiquetas de tipo al final del enunciado, en la misma línea.
+- Enumeración al final del enunciado, en la misma línea.
 - Casillas por letra.
 - Botones **Comprobar**, **Pistas** y **Pizarra**.
 - Mensaje de resultado con `aria-live`.
@@ -982,7 +982,7 @@ Antes de compartir la web:
 - [ ] La respuesta y la confirmación deben coincidir.
 - [ ] Se rechazan respuestas con espacios, números o símbolos.
 - [ ] La enumeración se calcula correctamente.
-- [ ] Los tipos de juego se guardan y se muestran.
+- [ ] Los tipos de juego se guardan para filtros futuros, pero no se muestran en el inicio ni al jugar.
 - [ ] Un tipo inventado se rechaza.
 - [ ] El editor permite seleccionar una palabra y asignarle un rol.
 - [ ] El segundo clic en otra palabra selecciona un rango.
