@@ -1,0 +1,78 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Code.gs'
+      - 'Index.html'
+      - 'appsscript.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar clasp
+        run: npm install -g @google/clasp@3
+
+      - name: Preparar credenciales y proyecto
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLASPRC_JSON}" ]; then
+            echo "::error::Falta el secreto CLASPRC_JSON."
+            exit 1
+          fi
+
+          if [ -z "${APPS_SCRIPT_ID}" ]; then
+            echo "::error::Falta el secreto APPS_SCRIPT_ID."
+            exit 1
+          fi
+
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+
+          rm -rf _apps_script
+          mkdir -p _apps_script
+          cp Code.gs Index.html appsscript.json _apps_script/
+          printf '{"scriptId":"%s","rootDir":"."}\n' "$APPS_SCRIPT_ID" > _apps_script/.clasp.json
+
+      - name: Subir código a Apps Script
+        run: |
+          set -euo pipefail
+          cd _apps_script
+          clasp push --force
+
+      - name: Crear versión y actualizar despliegue
+        env:
+          APPS_SCRIPT_DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${APPS_SCRIPT_DEPLOYMENT_ID}" ]; then
+            echo "::error::Falta el secreto APPS_SCRIPT_DEPLOYMENT_ID."
+            exit 1
+          fi
+
+          cd _apps_script
+          clasp update-deployment "$APPS_SCRIPT_DEPLOYMENT_ID" \
+            --description "Deploy ${GITHUB_SHA::7}"
